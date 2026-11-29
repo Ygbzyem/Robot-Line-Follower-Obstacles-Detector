@@ -6,7 +6,8 @@ Parts used on the robot, with the price the team paid and where to buy them.
 |---|---|---:|---|---:|---|---|
 | 1 | MakerEDU MKE-K01 ESP32-S3 Dev Kit (DevKitC-1 compatible) | 1 | Main controller: reads every sensor, runs line following and obstacle avoidance, drives the motors, serves the Wi-Fi tuning page | 235k–295k VND | Hshop | [hshop.vn](https://hshop.vn/mach-phat-trien-mke-k01-esp32-s3-dev-kit) |
 | 2 | MakerEDU MKE-B01 ESP32-S3 DK IO Shield | 1 | Holds the ESP32-S3, brings every GPIO out to pin headers and steps the battery voltage down to power the board | 90k VND | Hshop | [hshop.vn](https://hshop.vn/mach-de-ket-noi-mke-b01-esp32-s3-dk-io-shield) |
-| 3 | N20 gear motor with encoder, gearbox ~20.7:1 (576.3 counts per wheel turn) | 2 | Drive wheels; the encoders measure wheel speed and distance | 275k VND | Shopee (opaanlp) | [shopee.vn](https://shopee.vn/product/1558778506/40613592150) |
+| 3 | N20 gear motor with encoder, gearbox 500rpm | 2 | Drive wheels; the encoders measure wheel speed and distance | 275k VND | Shopee (opaanlp) | [shopee.vn](https://shopee.vn/product/1558778506/40613592150) |
+| 3.1 | N20 gear motor with encoder, gearbox 750rpm | 2 | Drive wheels; the encoders measure wheel speed and distance | 275k VND | Shopee (opaanlp) | [shopee.vn](https://shopee.vn/product/1558778506/40613592150) |
 | 4 | TB6612FNG dual motor driver | 1 | Dual H-bridge: turns the PWM and direction signals into motor current from the battery | 45k VND | Hshop | [hshop.vn](https://hshop.vn/mach-dieu-khien-dong-co-dc-tb6612fng-dc-motor-driver) |
 | 5 | 8-channel analog line sensor bar (photoresistor) | 1 | Reads the line position under the front of the robot (channels D1…D8) | 120k VND | Xe Dò Line (Shopee) | [shopee.vn/xedoline](https://shopee.vn/xedoline) |
 | 6 | VL53L0X ToF distance sensor | 1 | Measures the distance to the obstacle ahead | 115k VND | Hshop | [hshop.vn](https://hshop.vn/cam-bien-khoang-cach-tof-laser-radar-vl53l0x) |
