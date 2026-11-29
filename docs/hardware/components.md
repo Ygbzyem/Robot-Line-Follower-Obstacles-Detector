@@ -6,7 +6,7 @@ Parts used on the robot, with the price the team paid and where to buy them.
 |---|---|---:|---|---:|---|---|
 | 1 | MakerEDU MKE-K01 ESP32-S3 Dev Kit (DevKitC-1 compatible) | 1 | Main controller: reads every sensor, runs line following and obstacle avoidance, drives the motors, serves the Wi-Fi tuning page | 235k–295k VND | Hshop | [hshop.vn](https://hshop.vn/mach-phat-trien-mke-k01-esp32-s3-dev-kit) |
 | 2 | MakerEDU MKE-B01 ESP32-S3 DK IO Shield | 1 | Holds the ESP32-S3, brings every GPIO out to pin headers and steps the battery voltage down to power the board | 90k VND | Hshop | [hshop.vn](https://hshop.vn/mach-de-ket-noi-mke-b01-esp32-s3-dk-io-shield) |
-| 3 | JGA N20 gear motor with encoder, 500 rpm | 2 | Drive wheels; the encoders measure wheel speed and distance | 280k VND | Điện Tử Tuyết Nga | [dientutuyetnga.com](https://dientutuyetnga.com/products/jga-n20-dong-co-giam-toc-encoder-500rpm) |
+| 3 | N20 gear motor with encoder, gearbox ~20.7:1 (576.3 counts per wheel turn) | 2 | Drive wheels; the encoders measure wheel speed and distance | 275k VND | Shopee (opaanlp) | [shopee.vn](https://shopee.vn/product/1558778506/40613592150) |
 | 4 | TB6612FNG dual motor driver | 1 | Dual H-bridge: turns the PWM and direction signals into motor current from the battery | 45k VND | Hshop | [hshop.vn](https://hshop.vn/mach-dieu-khien-dong-co-dc-tb6612fng-dc-motor-driver) |
 | 5 | 8-channel analog line sensor bar (photoresistor) | 1 | Reads the line position under the front of the robot (channels D1…D8) | 120k VND | Xe Dò Line (Shopee) | [shopee.vn/xedoline](https://shopee.vn/xedoline) |
 | 6 | VL53L0X ToF distance sensor | 1 | Measures the distance to the obstacle ahead | 115k VND | Hshop | [hshop.vn](https://hshop.vn/cam-bien-khoang-cach-tof-laser-radar-vl53l0x) |
@@ -27,9 +27,9 @@ Parts used on the robot, with the price the team paid and where to buy them.
 | 21 | 2-pin battery connector (J1, J2) | 2 | Connect the battery pack and the layer 1 power wires | 16k VND | Điện Tử Bách Việt | [dientubachviet.com](https://dientubachviet.com/dau-noi-lo-xo-2-chau-chuyen-dung) |
 | 22 | Pin headers and jumper wires | 1 set | Plug the modules into the IO shield | 60k VND | Hshop | [hshop.vn](https://hshop.vn/) |
 | 23 | Hex Coupling, 3mm Wheel Coupling | 2 | Connect the motor to the wheel | 52k VND | Shopee | [shopee.vn](https://shopee.vn/product/1485101835/43379572221) |
-| | **Total** | | | **≈ 2,080.7k–2,140.7k VND** | | |
+| | **Total** | | | **≈ 2,044.7k–2,104.7k VND** | | |
 
-Prices are what the team paid in 2026 and may change. The total multiplies each unit price by its quantity; the range comes from the price of the ESP32-S3 board.
+Prices are what the team paid in 2026 and may change. Earlier builds (up to C3.11b) used the JGA N20 500 rpm motor (280k VND each, [Điện Tử Tuyết Nga](https://dientutuyetnga.com/products/jga-n20-dong-co-giam-toc-encoder-500rpm)). The total multiplies each unit price by its quantity; the range comes from the price of the ESP32-S3 board.
 
 The cells are charged off the robot with a 2S (8.4 V) charger, which is not in this list.
 
