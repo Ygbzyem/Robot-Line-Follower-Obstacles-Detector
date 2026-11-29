@@ -14,11 +14,24 @@ Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cu�
 ## Tính năng
 
 - Cảm biến line analog 8 mắt, hiệu chuẩn riêng từng mắt, bù trễ cảm biến và tự bỏ qua mắt bị kẹt
-- Xử lý cụm ngã rẽ (lưới ô vuông và lục giác), góc 90°, zigzag, line đứt và cung tròn
-- Điều khiển tốc độ từng bánh bằng encoder, giữ hướng bằng gyro MPU6050
-- Né viên gạch phát hiện bằng VL53L0X phía trước rồi bắt lại line
+- Xử lý cụm ngã rẽ (ô vuông, lục giác và cụm hình tròn), góc 90°, zigzag, line đứt và cung tròn
+- Điều khiển tốc độ từng bánh bằng encoder có bù vùng chết (dead band), giữ hướng bằng gyro MPU6050
+- Né viên gạch phát hiện bằng VL53L0X phía trước, có chế độ ARC vòng qua gạch bằng một đường cong không dừng, rồi bắt lại line
 - Lượt DEMO ghi bản đồ sa bàn, lượt FAST chạy lại theo bản đồ
-- Chỉnh thông số qua menu OLED, lệnh Serial hoặc trang Wi-Fi; mọi giá trị lưu trong NVS
+- Chỉnh thông số qua menu OLED, lệnh Serial hoặc trang Wi-Fi có ô nhập lệnh; mọi giá trị lưu trong NVS
+
+## Trạng thái dự án
+
+Xe vẫn đang được phát triển để thi vòng chung kết (tháng 12/2026).
+
+| Phần | Trạng thái |
+|---|---|
+| Dò line, góc 90°, cụm ô vuông và lục giác | Đã chạy ổn |
+| Né vật cản kiểu dừng rồi quay (`avmode 2`) | Đã chạy ổn |
+| Chạy theo bản đồ DEMO / FAST | Đã chạy ổn |
+| Motor mới nhanh hơn (hộp số ~20,7:1) | Đang chỉnh |
+| Né vật cản ARC (`avmode 3`) | Đang chỉnh trên sa bàn thật |
+| Cụm hình tròn | Đang làm |
 
 ## Cấu trúc repo
 
@@ -45,7 +58,7 @@ line-follower-robot/
 ├── src/
 │   ├── README.md                          # giải thích từng thư mục
 │   ├── competition/                       # code ĐANG CHẠY trên xe
-│   │   └── Robot_Competition/             # firmware thi đấu C3.13
+│   │   └── Robot_Competition/             # firmware thi đấu C3.31
 │   │
 │   ├── archive/                           # các bản thi đấu cũ, không nạp nữa
 │   │   ├── Robot_Competition_v31/         # v3.1   chế độ DEMO / FAST theo bản đồ
@@ -66,7 +79,7 @@ line-follower-robot/
 │       │   ├── Test_Power/             Test_Buttons/       Test_OLED/
 │       │   ├── Test_MPU_OLED_Buttons/  Test_TB6612/        Test_RightMotor/
 │       │   ├── Test_N20/               Test_FullSpeed10s/  Test_LineSensor/
-│       │   └── Test_DriveStraight_Simple/  Test_DriveStraight/
+│       │   └── Test_DriveStraight_Simple/  Test_DriveStraight/  Test_WheelSpeed/
 │       └── integration/                   # nhiều module cùng lúc hoặc cả xe
 │           ├── Test_Integration/
 │           └── Test_FullRobot/
@@ -215,11 +228,11 @@ Giải thích từng lệnh, giá trị hiện tại và khi nào nên chỉnh: 
 
 ## Lịch sử phiên bản
 
-Xe đang chạy `src/competition/Robot_Competition` (C3.13). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
+Xe đang chạy `src/competition/Robot_Competition` (C3.31). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
 
 | Phiên bản | Thư mục | Tóm tắt |
 |---|---|---|
-| C3.13 | `src/competition/Robot_Competition` | Firmware thi đấu mới nhất: C3.11b với thông số mặc định cho motor mới (hộp số ~20,7:1) |
+| C3.31 | `src/competition/Robot_Competition` | Firmware thi đấu mới nhất cho motor mới: né ARC, cụm hình tròn, ô nhập lệnh trên web |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Bản tốt nhất cho motor 500 rpm: khoá hướng trong cụm lục giác, xuất phát đi thẳng ra khỏi ô đen |
 | C3.9 | `src/archive/Robot_Competition_C39` | Thoát cụm vòng tròn, né về phía cua, chống kẹt khi xoay |
 | v3.9.1 | `src/archive/Robot_Competition_B` | Bản B chạy song song |

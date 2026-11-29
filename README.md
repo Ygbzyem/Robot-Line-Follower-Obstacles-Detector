@@ -14,11 +14,24 @@ High-speed line-following robot with obstacle avoidance on ESP32-S3, built for t
 ## Features
 
 - 8-channel analog line sensing with per-channel calibration, sensor-lag compensation and stuck-channel rejection
-- Junction and cluster handling (square and hexagon grids), 90° corners, zigzags, dashed lines and arcs
-- Per-wheel speed control from quadrature encoders, gyro heading from an MPU6050
-- Obstacle avoidance around a brick detected by a front VL53L0X, then line re-acquisition
+- Junction and cluster handling (square, hexagon and circle clusters), 90° corners, zigzags, dashed lines and arcs
+- Per-wheel speed control from quadrature encoders with dead-band feed-forward, gyro heading from an MPU6050
+- Obstacle avoidance around a brick detected by a front VL53L0X, including an ARC mode that passes it in one curve without stopping, then line re-acquisition
 - DEMO run that records the track map and FAST run that replays it
-- Tuning through an OLED menu, Serial commands or a Wi-Fi page; all values stored in NVS
+- Tuning through an OLED menu, Serial commands or a Wi-Fi page with a command box; all values stored in NVS
+
+## Project Status
+
+The robot is still in development for the final round (December 2026).
+
+| Part | Status |
+|---|---|
+| Line following, 90° corners, square and hexagon clusters | Working |
+| Obstacle avoidance, stop-and-turn mode (`avmode 2`) | Working |
+| DEMO / FAST map runs | Working |
+| New faster motors (gearbox ~20.7:1) | Tuning |
+| ARC obstacle avoidance (`avmode 3`) | Tuning on the real track |
+| Circle cluster | In progress |
 
 ## Repository Structure
 
@@ -45,7 +58,7 @@ line-follower-robot/
 ├── src/
 │   ├── README.md                          # what each folder contains
 │   ├── competition/                       # RUNNING on the robot
-│   │   └── Robot_Competition/             # contest firmware C3.13
+│   │   └── Robot_Competition/             # contest firmware C3.31
 │   │
 │   ├── archive/                           # earlier contest versions, not flashed any more
 │   │   ├── Robot_Competition_v31/         # v3.1   DEMO / FAST map modes
@@ -66,7 +79,7 @@ line-follower-robot/
 │       │   ├── Test_Power/             Test_Buttons/       Test_OLED/
 │       │   ├── Test_MPU_OLED_Buttons/  Test_TB6612/        Test_RightMotor/
 │       │   ├── Test_N20/               Test_FullSpeed10s/  Test_LineSensor/
-│       │   └── Test_DriveStraight_Simple/  Test_DriveStraight/
+│       │   └── Test_DriveStraight_Simple/  Test_DriveStraight/  Test_WheelSpeed/
 │       └── integration/                   # several modules or the whole robot
 │           ├── Test_Integration/
 │           └── Test_FullRobot/
@@ -213,11 +226,11 @@ Every command, its current value and when to change it: [docs/tuning/README.md](
 
 ## Version History
 
-The robot runs `src/competition/Robot_Competition` (C3.13). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
+The robot runs `src/competition/Robot_Competition` (C3.31). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Folder | Summary |
 |---|---|---|
-| C3.13 | `src/competition/Robot_Competition` | Latest contest firmware: C3.11b with defaults for the new motors (gearbox ~20.7:1) |
+| C3.31 | `src/competition/Robot_Competition` | Latest contest firmware for the new motors: ARC avoidance, circle cluster, web command box |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Best version for 500 rpm motors: hexagon-cluster heading lock, straight start out of the black box |
 | C3.9 | `src/archive/Robot_Competition_C39` | Circle-cluster exit, avoidance toward the bend, anti-stall pivot |
 | v3.9.1 | `src/archive/Robot_Competition_B` | Parallel version B |

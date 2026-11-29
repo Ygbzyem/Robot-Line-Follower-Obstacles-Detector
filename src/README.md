@@ -33,7 +33,7 @@ PLATFORMIO_SRC_DIR=src/tests/hardware/Test_LineSensor pio run -t upload
 
 | Folder | Version | Description |
 |---|---|---|
-| `Robot_Competition` | C3.13 | Contest firmware currently flashed on the robot (defaults for the new motors, gearbox ~20.7:1): line following, junction clusters, obstacle avoidance, DEMO/FAST map modes, OLED menu, Serial and Wi-Fi tuning. |
+| `Robot_Competition` | C3.31 | Contest firmware currently flashed on the robot, tuned for the new motors (gearbox ~20.7:1): line following, square / hexagon / circle clusters, obstacle avoidance including ARC mode, DEMO/FAST map modes, OLED menu, Serial and Wi-Fi tuning with a web command box. |
 
 Only this folder is used in a race. New contest versions replace the file here; the previous file moves to `archive/`.
 

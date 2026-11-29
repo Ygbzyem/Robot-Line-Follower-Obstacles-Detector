@@ -34,7 +34,7 @@ Remove-Item Env:PLATFORMIO_SRC_DIR
 
 | Thư mục | Phiên bản | Mô tả |
 |---|---|---|
-| `Robot_Competition` | C3.13 | Firmware thi đấu đang nạp trên xe (thông số mặc định cho motor mới, hộp số ~20,7:1): dò line, cụm ngã rẽ, né vật cản, chế độ DEMO/FAST theo bản đồ, menu OLED, chỉnh thông số qua Serial và Wi-Fi. |
+| `Robot_Competition` | C3.31 | Firmware thi đấu đang nạp trên xe, chỉnh cho motor mới (hộp số ~20,7:1): dò line, cụm ô vuông / lục giác / hình tròn, né vật cản có chế độ ARC, chế độ DEMO/FAST theo bản đồ, menu OLED, chỉnh thông số qua Serial và Wi-Fi có ô nhập lệnh trên web. |
 
 Chỉ thư mục này được dùng khi thi. Khi có bản thi đấu mới, file mới thay vào đây, còn file cũ chuyển sang `archive/`.
 
