@@ -2,6 +2,37 @@
 
 All notable changes to the contest firmware. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+Robot still in development. Current firmware: **C3.31** (2026-11-28), tuned for the new motors (gearbox about 20.7:1).
+
+Some versions share one commit: C3.28 and C3.29 are inside the C3.30 commit, and C3.31 is inside the commit labelled C3.32. The code on `main` is C3.31.
+
+### Added
+- C3.31: circle cluster entry detected from the raw sensor channels: a separate trace at D8 or D1 that slides in and merges with the line while the robot drives straight. Arcs are followed with the measured 12 mm sensor pitch.
+- C3.30: `CAPTURE 2mm` log: the 8 analog channels and heading every 2 mm around the circle cluster entry.
+- C3.29: circle cluster handled by following the arcs through the touching points.
+- C3.27: circle cluster detection (log `E` / `e`).
+- C3.23–C3.24: ARC avoidance watches the VL53L0X while driving out and parallel; a blocked lane switches to the other side; stall recovery backs up and turns further out; entry speed limited by the distance to the brick.
+- C3.19: ARC obstacle avoidance (`avmode 3`): out, parallel and back in one smooth curve without stopping.
+- C3.17: web command box on `192.168.4.1` to send any `name value` command from a phone without the USB cable.
+- C3.16: `dband` (start-up dead band, %) and feed-forward in the wheel speed control.
+- `Test_WheelSpeed`: floor test for the odometer and loaded wheel speed at 40/60/80/100 % without the USB cable.
+
+### Changed
+- C3.25: ARC return follows the line with PD as soon as the line is under the sensor bar.
+- C3.22: ARC return follows `retm` (`1` = stop, center, turn; `0` = merge without stopping).
+- C3.20–C3.21: ARC return slows by the sensor bar position and meets the line at a shallower angle so the photoresistors catch it.
+- C3.17: `wcal` measures at 40 % and 80 % and fits `vfull` and `dband` (needs about 2.5 m clear ahead).
+- C3.14: longer `wcal` run for the new motors.
+- `USER_CFG` of 28/11: `kp 10.6`, `kd 0.4`, `cspd 39`, `vfast 73`, `obs 400`, `avmode 3`, `lat 190`, `pass 40`, `par 300`, `retm 0`, `brev 75`, `bms 90`, `vfull 1583`, `vclust 22`, `dband 25`.
+
+### Fixed
+- C3.28: circle cluster entry at the first one-sided split, exit by the measured circle radius.
+- C3.26: square-grid mode no longer latches at the touching points of the circle cluster.
+- C3.18: OLED speed buttons stop at their limits (`sp` 80, `vmax` 100).
+- C3.15: hexagon detection only on a symmetric split; pivots adjusted for the lower-torque gearbox; fewer false "running backward" turns after a circle.
+
 ## [C3.13] - 2026-11-21
 
 For the new motors (gearbox about 20.7:1, both wheels 576.3 counts per turn, about 1.4 times faster). Same code as C3.11b; only the defaults change.
