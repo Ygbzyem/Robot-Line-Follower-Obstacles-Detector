@@ -2,7 +2,7 @@
 
 [English](README.md) | **Tiếng Việt**
 
-Mọi thông số của firmware thi đấu (`src/competition/Robot_Competition`) đều chỉnh được mà không cần nạp lại code. Trang này liệt kê từng lệnh, giá trị trong firmware hiện tại (C3.14, motor mới) và khi nào nên chỉnh.
+Mọi thông số của firmware thi đấu (`src/competition/Robot_Competition`) đều chỉnh được mà không cần nạp lại code. Trang này liệt kê từng lệnh, giá trị trong firmware hiện tại (C3.31, motor mới) và khi nào nên chỉnh.
 
 ## Cách gửi lệnh
 
@@ -11,16 +11,17 @@ Mọi thông số của firmware thi đấu (`src/competition/Robot_Competition`
   - nhiều giá trị: `kp 12;kd 0.4;sp 70`
   - `export` in toàn bộ thông số thành một dòng; dán lại dòng đó (hoặc `load <dòng>`) để nạp lại.
 - **Trang Wi-Fi**: kết nối `LINE-ROBOT`, mở `192.168.4.1`, sửa các ô trong mục *Parameters* rồi bấm *Save parameters*.
+- **Ô nhập lệnh trên web** (cùng trang): gõ dòng lệnh giống trên Serial, ví dụ `vmax 80;alat 4500;dband 28`, rồi bấm *Apply*. Trang cũng hiện nguyên dòng `export` để copy từ điện thoại.
 - **OLED + nút**: `sp`, `vmax`, bên né và Wi-Fi đổi được ở các trang menu bằng nút SET.
 
-Giá trị được lưu trên xe (NVS), tắt nguồn hay nạp lại code vẫn còn. Dòng `USER_CFG` đầu sketch chứa giá trị mặc định; lệnh `reset` nạp lại các giá trị đó.
+Giá trị được lưu trên xe (NVS), tắt nguồn hay nạp lại code vẫn còn. Dòng `USER_CFG` đầu sketch chứa giá trị mặc định; lệnh `reset` nạp lại các giá trị đó. Giá trị trong các bảng dưới đây là mặc định trong `USER_CFG`; lệnh `export` trên xe cho biết giá trị đang dùng.
 
 Mỗi lần chỉ đổi một giá trị, chạy thử rồi so sánh. Tốc độ tính bằng % tốc độ tối đa, khoảng cách bằng mm, góc bằng độ.
 
 ## Thứ tự chỉnh
 
 1. `cal`: hiệu chuẩn cảm biến line.
-2. `wcal`: đo tốc độ bánh ở công suất tối đa (`vfull`).
+2. `wcal`: đo tốc độ bánh ở công suất tối đa (`vfull`) và vùng chết khi khởi động (`dband`).
 3. `lag`: đặt độ trễ cảm biến đo bằng `Test_LineSensor`.
 4. `kp`, `kd` ở tốc độ thấp (`sp 30`, `vmax 30`).
 5. Tăng dần `sp` và `vmax`; chỉnh `cspd`, `brake`, `kpb`, `piv`, `alat` cho cua và góc.
@@ -34,15 +35,15 @@ Mỗi lần chỉ đổi một giá trị, chạy thử rồi so sánh. Tốc đ
 |---|---:|---|---|
 | `sp` | 80 | Tốc độ cơ bản khi vào cua và qua ngã rẽ | Xe lắc hoặc văng khỏi line khi vào cua → giảm |
 | `vmax` | 100 | Tốc độ khi line đã thẳng và ổn định 0,25 s; phải ≥ `sp` | Xe trượt hoặc lắc trên đoạn thẳng → giảm |
-| `cspd` | 38 | Tốc độ xe giảm xuống ngay khi line chạm mép thanh cảm biến (sắp tới góc 90° hoặc cua gắt) | Lố góc → giảm; vào góc quá chậm → tăng |
+| `cspd` | 39 | Tốc độ xe giảm xuống ngay khi line chạm mép thanh cảm biến (sắp tới góc 90° hoặc cua gắt) | Lố góc → giảm; vào góc quá chậm → tăng |
 | `alat` | 3800 | Giới hạn tốc độ khi vào cua: cua càng gắt càng chậm. `0` = tắt; cần có `vfull` | Văng ra ở cua → giảm; cua nhẹ mà chạy quá chậm → tăng |
 
 ## Dò line
 
 | Lệnh | Giá trị | Chức năng | Khi nào chỉnh |
 |---|---:|---|---|
-| `kp` | 10.2 | Độ mạnh bẻ lái: line càng lệch tâm, bẻ lái càng mạnh | Văng ra ở cua → tăng; lắc liên tục → giảm |
-| `kd` | 0.39 | Dập dao động khi bẻ lái | Chạy zigzag → tăng mỗi lần 0.05; giật, rung → giảm |
+| `kp` | 10.6 | Độ mạnh bẻ lái: line càng lệch tâm, bẻ lái càng mạnh | Văng ra ở cua → tăng; lắc liên tục → giảm |
+| `kd` | 0.4 | Dập dao động khi bẻ lái | Chạy zigzag → tăng mỗi lần 0.05; giật, rung → giảm |
 | `brake` | 0.78 | Giảm tốc khi line lệch xa tâm (0.45–0.95) | Văng ra khỏi cua → tăng; vào cua quá chậm → giảm |
 | `kpb` | 1.45 | Nhân thêm `kp` khi line lệch từ 1,8 mắt trở lên (1.0 = tắt) | Mất line ở cua gắt → tăng; lố ra khi ra cua → giảm |
 | `piv` | 1.75 | Khi line lệch tới mức này (tính bằng mắt) và không phải ngã rẽ, xe xoay tại chỗ với bánh trong quay ngược. `0` = tắt | Mất line ở mép → giảm; giật ở cua nhẹ → tăng |
@@ -55,9 +56,10 @@ Mỗi lần chỉ đổi một giá trị, chạy thử rồi so sánh. Tốc đ
 | Lệnh | Giá trị | Chức năng | Khi nào chỉnh |
 |---|---:|---|---|
 | `wpid` | 1 | `1` = mỗi bánh tự giữ tốc độ đặt nhờ encoder; `0` = PWM trực tiếp | Giữ `1`; chỉ dùng `0` khi thử không có encoder |
-| `vfull` | 1640 | Tốc độ bánh ở 100 % công suất (mm/s). Lệnh `wcal` tự đặt; `0` sẽ tắt điều khiển tốc độ bánh | Chạy lại `wcal` sau khi đổi motor, bánh hoặc hộp số |
+| `vfull` | 1583 | Tốc độ bánh ở 100 % công suất (mm/s). Lệnh `wcal` tự đặt; `0` sẽ tắt điều khiển tốc độ bánh | Chạy lại `wcal` sau khi đổi motor, bánh hoặc hộp số |
 | `wkp` | 1.5 | Bộ điều khiển tốc độ bánh: phản ứng với sai lệch tốc độ | Bánh vọt lên vọt xuống hoặc dao động → giảm |
 | `wki` | 6 | Bộ điều khiển tốc độ bánh: khử sai lệch tốc độ kéo dài | Bánh chậm lại khi có tải → tăng; dao động chậm → giảm |
+| `dband` | 25 | Mức công suất (%) mà dưới mức đó xe chở tải không nhúc nhích. Được cộng vào mọi lệnh bánh để bộ điều khiển không phải tự kéo qua vùng này. Lệnh `wcal` tự đặt | Chạy lại `wcal` sau khi đổi motor hoặc bánh |
 
 ## Ngã rẽ và cụm
 
@@ -67,7 +69,7 @@ Mỗi lần chỉ đổi một giá trị, chạy thử rồi so sánh. Tốc đ
 | `pref` | 0 | Bên chọn ở ngã ba chữ T: `0` = trái, `1` = phải | Đặt theo bên sa bàn yêu cầu |
 | `jnmode` | 1 | Trong vòng 60 cm quanh ngã rẽ hoặc cụm, dùng kiểu dò cẩn thận để rẽ đúng nhánh ở các vòng tròn tiếp xúc và ô vuông | Giữ `1` |
 | `cluster` | 1 | Cụm ô vuông và ngã rẽ liên tiếp: `1` = giữ hướng và rẽ ở đỉnh, `0` = xử lý thường | Giữ `1` |
-| `vclust` | 25 | Tốc độ trong cụm ô vuông; càng chậm càng ít lố | Lố trong lưới ô → giảm |
+| `vclust` | 22 | Tốc độ trong cụm ô vuông; càng chậm càng ít lố | Lố trong lưới ô → giảm |
 | `pclust` | 2 | Bên chọn ở ngã ba vuông góc trong cụm ô vuông: `0` = trái, `1` = phải, `2` = theo `pref` | Đặt khi lưới ô cần một bên cố định |
 | `uturn` | 1 | Nhớ đoạn đường đã đi để xe không quay ngược lại đường cũ. `0` = tắt | Giữ `1` |
 | `mask` | 0 | Tắt mắt cảm biến bị hỏng: D1 = 1, D2 = 2, D3 = 4, D4 = 8, D5 = 16, D6 = 32, D7 = 64, D8 = 128; cộng các số để tắt nhiều mắt | Một mắt đọc sai → đặt số của mắt đó (D8 hỏng → `mask 128`) |
@@ -79,24 +81,24 @@ Xe né theo bốn đoạn: ① quay ra góc `aout`, ② đi chéo `out`, ③ đi
 
 | Lệnh | Giá trị | Chức năng | Khi nào chỉnh |
 |---|---:|---|---|
-| `obs` | 280 | Khoảng cách (mm) mà VL53L0X bắt đầu kích hoạt né | Mũi xe đụng gạch khi quay ra → tăng; né quá sớm → giảm |
+| `obs` | 400 | Khoảng cách (mm) mà VL53L0X bắt đầu kích hoạt né. Ở chế độ ARC, gạch gần hơn khoảng một nửa `obs` thì xe quay về kiểu dừng rồi xoay | Mũi xe đụng gạch khi quay ra → tăng; né quá sớm → giảm |
 | `side` | 0 | Bên né: `0` = trái, `1` = phải | Chọn bên còn chỗ trống |
-| `avmode` | 2 | `0` = xe tự đo viên gạch và tính đường né, `1` = khoảng cách cố định, dừng sau mỗi đoạn, `2` = khoảng cách cố định, không dừng giữa các đoạn | Thi đấu dùng `2` |
+| `avmode` | 3 | `0` = xe tự đo viên gạch và tính đường né, `1` = khoảng cách cố định, dừng sau mỗi đoạn, `2` = khoảng cách cố định, không dừng giữa các đoạn, `3` = ARC: ra, song song và về bằng một đường cong liền, không dừng | Mặc định hiện tại `3`; `2` là phương án dự phòng đã chạy ổn |
 | `aout` | 58 | ① Góc quay ra (30–90°) | Đi sát gạch quá → tăng; ra quá rộng → giảm |
 | `out` | 76 | ② Quãng đi chéo sau khi quay ra (mm) | Ra quá xa → giảm; quẹt cạnh gạch → tăng |
-| `par` | 500 | ③ Quãng đi song song để vượt qua gạch (mm) | Đi quá xa → giảm; đuôi xe quẹt gạch khi quay về → tăng |
+| `par` | 300 | ③ Quãng đi song song để vượt qua gạch (mm) | Đi quá xa → giảm; đuôi xe quẹt gạch khi quay về → tăng |
 | `aback` | 65 | ④ Góc quay về line (20–90°) | Cắt qua line quá xa → giảm; về line quá chậm → tăng |
-| `retm` | 1 | Cách bắt lại line: `1` = phanh, canh giữa line rồi quay (ổn định); `0` = đi theo cung tròn vào line (nhanh hơn, cần `sens` chính xác) | Giữ `1` |
+| `retm` | 0 | Cách bắt lại line: `1` = phanh, canh giữa line rồi quay (ổn định); `0` = đi theo cung tròn vào line (nhanh hơn, cần `sens` chính xác). Chế độ ARC cũng dùng lệnh này | `1` an toàn hơn; `0` nhanh hơn |
 | `avscan` | 0 | `1` = tìm line cả trong đoạn ② và ③; `0` = chỉ khi quay về | Giữ `0` trên sa bàn hẹp để xe không bắt nhầm line khác |
-| `vout` | 49 | Tốc độ đoạn ② | Trượt quá quãng đặt → giảm |
-| `vpar` | 49 | Tốc độ đoạn ③ | Không bắt được line ở cua → giảm |
-| `vret` | 42 | Tốc độ khi quay về (gần line tự giảm thêm) | Cắt qua line rộng → giảm |
-| `vturn` | 49 | Tốc độ quay ở ① và ④ | Quay lố góc → giảm |
-| `brev` | 35 | Lực đảo chiều motor để phanh ở cuối mỗi đoạn (%). `0` = chỉ phanh ngắn mạch | Vẫn trượt → tăng (40–60); giật lùi → giảm |
-| `bms` | 50 | Thời gian phanh tối đa (ms) | Thường 40–80 |
+| `vout` | 51 | Tốc độ đoạn ② | Trượt quá quãng đặt → giảm |
+| `vpar` | 51 | Tốc độ đoạn ③ | Không bắt được line ở cua → giảm |
+| `vret` | 44 | Tốc độ khi quay về (gần line tự giảm thêm) | Cắt qua line rộng → giảm |
+| `vturn` | 51 | Tốc độ quay ở ① và ④ | Quay lố góc → giảm |
+| `brev` | 75 | Lực đảo chiều motor để phanh ở cuối mỗi đoạn (%). `0` = chỉ phanh ngắn mạch | Vẫn trượt → tăng (40–60); giật lùi → giảm |
+| `bms` | 90 | Thời gian phanh tối đa (ms) | Thường 40–80 |
 | `dec` | 50 | Quãng giảm tốc trước mỗi điểm dừng (mm) | Vẫn trượt quá → tăng (60–80); né quá chậm → giảm |
-| `lat` | 165 | Chỉ dùng với `avmode 0`: độ lệch ngang tối thiểu (mm) | Chỉ khi dùng `avmode 0` |
-| `pass` | 80 | Chỉ dùng với `avmode 0`: quãng đi qua khỏi đuôi gạch trước khi quay về (mm) | Chỉ khi dùng `avmode 0` |
+| `lat` | 190 | Độ lệch ngang so với line khi vượt gạch (mm), dùng cho `avmode 0` và ARC (`avmode 3`) | Quẹt gạch → tăng; ra quá rộng → giảm |
+| `pass` | 40 | Quãng đi qua khỏi đuôi gạch trước khi quay về (mm), dùng cho `avmode 0` và ARC | Đuôi xe đụng gạch khi quay về → tăng; về line quá trễ → giảm |
 | `nobs` | 0 | Số vật cản tối đa, sau đó VL53L0X tắt để không nhầm viền sa bàn là gạch. `0` = không giới hạn | Đặt `2` nếu sau hai viên gạch xe né nhầm viền sa bàn |
 
 ## Chạy theo bản đồ (DEMO / FAST)
@@ -104,7 +106,7 @@ Xe né theo bốn đoạn: ① quay ra góc `aout`, ② đi chéo `out`, ③ đi
 | Lệnh | Giá trị | Chức năng | Khi nào chỉnh |
 |---|---:|---|---|
 | `mode` | 0 | `0` = thường, `1` = DEMO (chạy một lượt và ghi bản đồ sa bàn), `2` = FAST (chạy theo bản đồ). Tắt nguồn sẽ về `0`, bản đồ vẫn giữ | Cũng chọn được ở trang READY |
-| `vfast` | 100 | Chế độ FAST: tốc độ khi bản đồ báo 25 cm phía trước là đường thẳng | Lắc trên đoạn thẳng → giảm |
+| `vfast` | 73 | Chế độ FAST: tốc độ khi bản đồ báo 25 cm phía trước là đường thẳng | Lắc trên đoạn thẳng → giảm |
 | `mpre` | 250 | Chế độ FAST: bắt đầu giảm tốc trước góc, cua hoặc vật cản bao xa (mm) | Lố góc → tăng (300–400); giảm tốc quá sớm → giảm |
 
 ## Ô đích
@@ -139,7 +141,7 @@ Xe né theo bốn đoạn: ① quay ra góc `aout`, ② đi chéo `out`, ③ đi
 | Lệnh | Chức năng |
 |---|---|
 | `cal` | Hiệu chuẩn cảm biến line: đặt thanh cảm biến lên line, xe tự quay trái phải qua line khoảng 5 s |
-| `wcal` | Đo `vfull`: xe chạy 50 % trong 1,6 s, cần 1,5 m trống phía trước |
+| `wcal` | Đo `vfull` và `dband`: xe chạy 40 % rồi 80 %, cần khoảng 2,5 m trống phía trước |
 | `cprcnt` | Đo `cpr`: gõ lệnh, quay tay một bánh đúng 10 vòng, gõ lệnh lần nữa |
 | `raw` | In 8 mắt, vị trí line, khoảng cách VL53L0X và hướng xe trong 5 s |
 | `noise` | Kiểm tra nhiễu cảm biến khi motor tắt và chạy (xe trên nền trắng, nhấc bánh) |
@@ -158,18 +160,18 @@ Xe né theo bốn đoạn: ① quay ra góc `aout`, ② đi chéo `out`, ③ đi
 
 Từ C3.13 trở đi dùng cho motor nhanh hơn (hộp số khoảng 20,7:1). Giá trị cho motor 500 rpm vẫn giữ trong `src/archive/Robot_Competition_C311b`.
 
-| Lệnh | C3.11b (500 rpm) | C3.14 (motor mới) |
+| Lệnh | C3.11b (500 rpm) | C3.31 (motor mới) |
 |---|---:|---:|
-| `kp` | 14.5 | 10.2 |
-| `kd` | 0.55 | 0.39 |
+| `kp` | 14.5 | 10.6 |
+| `kd` | 0.55 | 0.4 |
 | `sp` | 76 | 80 |
-| `cspd` | 54 | 38 |
+| `cspd` | 54 | 39 |
 | `cpr` | 816.9 | 576.3 |
-| `vfull` | 1157.63 | 1640 (ước tính, chạy `wcal`) |
-| `vout` / `vpar` | 70 | 49 |
-| `vret` | 60 | 42 |
-| `vturn` | 70 | 49 |
-| `vclust` | 40 | 25 |
+| `vfull` | 1157.63 | 1583 (đo bằng `wcal`) |
+| `vout` / `vpar` | 70 | 51 |
+| `vret` | 60 | 44 |
+| `vturn` | 70 | 51 |
+| `vclust` | 40 | 22 |
 
 ## Tên lệnh cũ
 
