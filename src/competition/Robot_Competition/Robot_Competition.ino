@@ -235,7 +235,7 @@ struct Tr { uint16_t t; int32_t d; int8_t p; uint8_t v; char ph; uint8_t nb; uin
 // ================= YOUR PARAMETERS =================
 // Loaded automatically when: the code is flashed for the first time (no parameters yet), or after 'reset'. New code still KEEPS the parameters stored in the robot.
 // UPDATE: type 'export' in the Serial Monitor -> copy the whole line -> paste between the 2 double quotes below (replace the old line).
-const char* USER_CFG = "kp 10.6;kd 0.4;sp 80;vmax 100;cspd 39;vfast 73;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 576.3;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 1;obs 400;lat 190;pass 40;nobs 0;side 0;avmode 3;aout 58;aback 65;out 76;par 300;vout 51;vpar 51;vret 44;vturn 51;retm 0;brev 75;bms 90;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1583;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 22;pclust 2;dband 25";   // 28/11: your tuned parameters after C3.25 (obs 400, brev 75, bms 90, par 300)
+const char* USER_CFG = "kp 10.6;kd 0.4;sp 80;vmax 100;cspd 39;vfast 73;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 576.3;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 0.964;obs 400;lat 190;pass 40;nobs 0;side 0;avmode 3;aout 58;aback 65;out 76;par 300;vout 51;vpar 51;vret 44;vturn 51;retm 0;brev 75;bms 90;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1583;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 22;pclust 2;dband 25";   // 28/11: your tuned parameters after C3.25 (obs 400, brev 75, bms 90, par 300) | 30/11: vk 0.964 from vcal 7.71 (multimeter)
 // ================= EDIT HERE =================
 bool REV_L = true;     // LEFT motor reversed (confirmed)
 bool REV_R = false;
