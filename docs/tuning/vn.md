@@ -133,7 +133,7 @@ Xe né theo bốn đoạn: ① quay ra góc `aout`, ② đi chéo `out`, ③ đi
 |---|---:|---|---|
 | `roled` | 0 | Cập nhật OLED khi đang chạy: `0` = tắt, giữ vòng điều khiển đều | Giữ `0` khi thi |
 | `wifi` | 1 | Phát Wi-Fi khi xe đứng yên | Đặt `0` trước ngày thi: mật khẩu đang công khai |
-| `vk` | 1 | Hệ số hiệu chỉnh số đo điện áp pin | Lệnh `vcal` tự đặt; hiếm khi gõ tay |
+| `vk` | 0.964 | Hệ số hiệu chỉnh số đo điện áp pin | Lệnh `vcal` tự đặt; hiếm khi gõ tay |
 | `vcal <vôn>` | – | Gõ điện áp pin đo bằng đồng hồ (ví dụ `vcal 8.12`); xe tự tính `vk` | Khi điện áp trên OLED khác số đo của đồng hồ |
 
 ## Lệnh thao tác

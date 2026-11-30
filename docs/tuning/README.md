@@ -133,7 +133,7 @@ Measure these with a ruler when the mechanics change.
 |---|---:|---|---|
 | `roled` | 0 | OLED updates while running: `0` = off, keeps the control loop regular | Keep `0` in the contest |
 | `wifi` | 1 | Wi-Fi access point while idle | Set `0` before the contest: the password is public |
-| `vk` | 1 | Correction factor for the battery reading | Set by `vcal`; rarely typed by hand |
+| `vk` | 0.964 | Correction factor for the battery reading | Set by `vcal`; rarely typed by hand |
 | `vcal <volts>` | – | Type the battery voltage measured with a multimeter (for example `vcal 8.12`); the robot works out `vk` | When the OLED battery voltage differs from the meter |
 
 ## Action commands
