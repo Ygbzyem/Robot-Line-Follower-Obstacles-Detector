@@ -6,7 +6,7 @@ labels: bug
 ---
 
 **Firmware version**
-Tag or commit (e.g. `C3.9`).
+Release tag and build name from the banner (e.g. `v1.0.0`, `C3.33`), or the commit hash.
 
 **What happened**
 What the robot did, and on which part of the track.
