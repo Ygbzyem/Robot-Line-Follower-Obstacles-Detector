@@ -2,11 +2,31 @@
 
 All notable changes to the contest firmware. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-02
 
-Robot still in development. Current firmware: **C3.31** (2026-11-28), tuned for the new motors (gearbox about 20.7:1).
+**Championship release.** The robot won the F-Chip F-Maze-Solving final with this firmware (completion time 56 s). Code = C3.33; `USER_CFG` = the parameters used in the final on the N20 500 rpm motors (gearbox 29.4:1). Git tag `v1.0.0`.
 
-Some versions share one commit: C3.28 and C3.29 are inside the C3.30 commit, and C3.31 is inside the commit labelled C3.32. The code on `main` is C3.31.
+### Changed
+- `USER_CFG` of the final: `kp 14.5`, `kd 0.55`, `sp 80`, `vmax 100`, `cspd 54`, `cpr 816.9`, `vfull 1157.63`, `dband 0`, `vclust 40`, `avmode 2`, `obs 280`, `lat 165`, `pass 80`, `par 500`, `retm 1`, `vout 70`, `vpar 70`, `vret 60`, `vturn 70`, `brev 35`, `bms 50`. After flashing run `reset`, then `cal`.
+- Serial and web banner show `C3.33 v1.0.0`.
+- `src/archive/Robot_Competition_C334`: X-crossing experiment written after the final (not raced).
+
+### Removed
+- `src/competition/ditmequequa.txt` (parameter backup note); its values are now in `USER_CFG` and [docs/tuning](docs/tuning/README.md).
+
+## [C3.33] - 2026-12-02
+
+### Fixed
+- After a line loss the robot could turn the wrong way, spin 190–230° and catch the old line backward: the corner lock is now released with one centered channel and expires 200 mm after the corner. The dashed-line glide accepts a one-channel line.
+
+## [C3.32] - 2026-11-28
+
+### Changed
+- The `CIRCLES` summary line goes into the web log, not only to USB Serial.
+
+## [C3.13 – C3.31] - 2026-11-21 to 2026-11-28
+
+Development on a faster gearbox (about 20.7:1, 576.3 counts per wheel turn). Some versions share one commit: C3.28 and C3.29 are inside the C3.30 commit, and C3.31 is inside the commit labelled C3.32.
 
 ### Added
 - C3.31: circle cluster entry detected from the raw sensor channels: a separate trace at D8 or D1 that slides in and merges with the line while the robot drives straight. Arcs are followed with the measured 12 mm sensor pitch.
