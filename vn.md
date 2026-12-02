@@ -6,8 +6,10 @@
 ![MCU](https://img.shields.io/badge/MCU-ESP32--S3-blue)
 ![Framework](https://img.shields.io/badge/Arduino--ESP32-3.0.7-teal)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-champion-gold)
 
-Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cuộc thi robot dò line mê cung của F-Chip.
+Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cuộc thi robot dò line mê cung của F-Chip. **Vô địch cuộc thi F-Maze-Solving, tháng 12/2026.**
 
 ![Robot](media/photos/robot.jpg)
 
@@ -20,18 +22,20 @@ Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cu�
 - Lượt DEMO ghi bản đồ sa bàn, lượt FAST chạy lại theo bản đồ
 - Chỉnh thông số qua menu OLED, lệnh Serial hoặc trang Wi-Fi có ô nhập lệnh; mọi giá trị lưu trong NVS
 
-## Trạng thái dự án
+## Kết quả
 
-Xe vẫn đang được phát triển để thi vòng chung kết (tháng 12/2026).
+Xe giành giải nhất vòng chung kết F-Maze-Solving của F-Chip (tháng 12/2026) với thời gian hoàn thành **56 s**, chạy bản phát hành **v1.0.0**: firmware C3.33 và cấu hình motor 500 rpm lưu trong `USER_CFG` của sketch. Video lượt chạy sẽ được gắn link trong [media/videos](media/videos/vn.md).
 
 | Phần | Trạng thái |
 |---|---|
-| Dò line, góc 90°, cụm ô vuông và lục giác | Đã chạy ổn |
-| Né vật cản kiểu dừng rồi quay (`avmode 2`) | Đã chạy ổn |
-| Chạy theo bản đồ DEMO / FAST | Đã chạy ổn |
-| Motor mới nhanh hơn (hộp số ~20,7:1) | Đang chỉnh |
-| Né vật cản ARC (`avmode 3`) | Đang chỉnh trên sa bàn thật |
-| Cụm hình tròn | Đang làm |
+| Dò line, góc 90°, zigzag, line đứt | Hoàn thành |
+| Cụm ô vuông và lục giác | Hoàn thành, tỉ lệ thành công cao trên sa bàn thật |
+| Cụm vòng tròn tiếp xúc | Chạy được, nhưng trên sa bàn thật lúc qua lúc không, phụ thuộc may mắn |
+| Né vật cản kiểu liền mạch (`avmode 2`) | Hoàn thành, dùng ở chung kết |
+| Né vật cản ARC (`avmode 3`) | Chạy được, không dùng ở chung kết |
+| Vòng line tự giao cắt (chữ X) | Chưa xong; bản thử giữ trong `src/archive/Robot_Competition_C334` |
+
+Dự án đã đóng. Báo cáo đầy đủ của dự án (thiết kế, thuật toán, kết quả mô phỏng, bằng tiếng Anh và tiếng Việt) được đính kèm trong [bản phát hành v1.0.0](https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector/releases/tag/v1.0.0).
 
 ## Cấu trúc repo
 
@@ -58,9 +62,10 @@ line-follower-robot/
 ├── src/
 │   ├── README.md                          # giải thích từng thư mục
 │   ├── competition/                       # code ĐANG CHẠY trên xe
-│   │   └── Robot_Competition/             # firmware thi đấu C3.31
+│   │   └── Robot_Competition/             # firmware thi đấu v1.0.0 (C3.33), bản vô địch
 │   │
 │   ├── archive/                           # các bản thi đấu cũ, không nạp nữa
+│   │   ├── Robot_Competition_C334/        # C3.34  bản thử giao cắt chữ X sau chung kết
 │   │   ├── Robot_Competition_v31/         # v3.1   chế độ DEMO / FAST theo bản đồ
 │   │   ├── Robot_Competition_C311b/       # C3.11b bản tốt nhất cho motor 500 rpm
 │   │   ├── Robot_Competition_C39/         # C3.9   thoát cụm vòng tròn, chống kẹt khi xoay
@@ -107,7 +112,7 @@ Mỗi sketch nằm trong thư mục cùng tên (`Robot_Competition/Robot_Competi
 
 ## Phần cứng
 
-ESP32-S3 (MakerEDU MKE-K01 + shield MKE-B01), 2 motor N20 có encoder qua driver TB6612FNG, cảm biến line analog 8 mắt, VL53L0X, MPU6050, OLED SSD1306, 3 nút nhấn, còi, pin 2S 18650.
+ESP32-S3 (MakerEDU MKE-K01 + shield MKE-B01), 2 motor N20 500 rpm có encoder (hộp số 29,4:1) qua driver TB6612FNG, cảm biến line analog 8 mắt, VL53L0X, MPU6050, OLED SSD1306, 3 nút nhấn, còi, pin 2S 18650.
 
 - Linh kiện, giá, nơi mua: [docs/hardware/components.md](docs/hardware/components.md)
 - Sơ đồ chân: [docs/hardware/pinout.md](docs/hardware/pinout.md)
@@ -199,7 +204,7 @@ Các thư viện (Adafruit_VL53L0X, Adafruit GFX, Adafruit SSD1306, Pololu VL53L
 
 1. Bật nguồn khi bánh đang nhấc lên. Serial in ra điện áp pin và `MPU OK`, `VL53 OK`.
 2. Lệnh `cal` hiệu chuẩn cảm biến line, lệnh `raw` kiểm tra cả 8 mắt đều thay đổi giữa đen và trắng.
-3. Lệnh `wcal` đo tốc độ bánh ở 100 % cho bộ điều khiển tốc độ.
+3. Lệnh `reset` nạp bộ thông số vô địch từ `USER_CFG`; chạy lại `wcal` để đo tốc độ bánh sau khi đổi motor.
 4. Chạy thử với `sp 30` và `vmax 30`, sau đó tăng dần tốc độ.
 
 ## Kiểm tra phần cứng
@@ -228,11 +233,12 @@ Giải thích từng lệnh, giá trị hiện tại và khi nào nên chỉnh: 
 
 ## Lịch sử phiên bản
 
-Xe đang chạy `src/competition/Robot_Competition` (C3.31). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
+Xe chạy `src/competition/Robot_Competition` (bản phát hành v1.0.0, firmware C3.33). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
 
 | Phiên bản | Thư mục | Tóm tắt |
 |---|---|---|
-| C3.31 | `src/competition/Robot_Competition` | Firmware thi đấu mới nhất cho motor mới: né ARC, cụm hình tròn, ô nhập lệnh trên web |
+| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Firmware vô địch: bám cung trong cụm vòng tròn, sửa lỗi khoá góc bị kẹt, thông số cho motor 500 rpm |
+| C3.34 | `src/archive/Robot_Competition_C334` | Bản thử xử lý giao cắt chữ X viết sau chung kết, không dùng thi đấu |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Bản tốt nhất cho motor 500 rpm: khoá hướng trong cụm lục giác, xuất phát đi thẳng ra khỏi ô đen |
 | C3.9 | `src/archive/Robot_Competition_C39` | Thoát cụm vòng tròn, né về phía cua, chống kẹt khi xoay |
 | v3.9.1 | `src/archive/Robot_Competition_B` | Bản B chạy song song |
@@ -244,9 +250,14 @@ Xe đang chạy `src/competition/Robot_Competition` (C3.31). Các bản thi đ�
 
 Xem [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Tác giả
+## Nhóm thực hiện
 
-**Phạm Minh Tùng** — Thiết kế vi mạch bán dẫn, Đại học FPT. [Thành viên nhóm]
+Thiết kế vi mạch bán dẫn, Đại học FPT:
+
+- Võ Châu Tuấn
+- Phạm Minh Tùng
+- Nguyễn Viết Hùng
+- Trần Tuấn Lâm
 
 ## Giấy phép
 

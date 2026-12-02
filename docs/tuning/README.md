@@ -2,7 +2,7 @@
 
 **English** | [Tiếng Việt](vn.md)
 
-Every setting of the contest firmware (`src/competition/Robot_Competition`) can be changed without re-flashing. This page lists each command, its value in the current firmware (C3.31, new motors) and when to change it.
+Every setting of the contest firmware (`src/competition/Robot_Competition`) can be changed without re-flashing. This page lists each command, its value in release v1.0.0 (firmware C3.33 with the championship setup on the 500 rpm motors) and when to change it.
 
 ## How to send a command
 
@@ -35,15 +35,15 @@ Change one value at a time, run, then compare. Speeds are in % of full speed, di
 |---|---:|---|---|
 | `sp` | 80 | Base speed on curves and through junctions | Robot wobbles or leaves the line on curves → lower |
 | `vmax` | 100 | Speed once the line has been straight and steady for 0.25 s; must be ≥ `sp` | Robot slides or wobbles on straights → lower |
-| `cspd` | 39 | Speed the robot drops to as soon as the line reaches the edge of the sensor bar (90° corner or sharp bend ahead) | Overshoots corners → lower; too slow into corners → raise |
+| `cspd` | 54 | Speed the robot drops to as soon as the line reaches the edge of the sensor bar (90° corner or sharp bend ahead) | Overshoots corners → lower; too slow into corners → raise |
 | `alat` | 3800 | Limits the speed entering a bend: the sharper the bend, the slower. `0` = off; needs `vfull` | Slides out in bends → lower; too slow in gentle bends → raise |
 
 ## Line following
 
 | Command | Value | What it does | When to change |
 |---|---:|---|---|
-| `kp` | 10.6 | Steering gain: correction proportional to how far the line is from the center | Slides out on curves → raise; keeps wobbling → lower |
-| `kd` | 0.4 | Damps steering wobble | Zigzags → raise by 0.05; jerks or vibrates → lower |
+| `kp` | 14.5 | Steering gain: correction proportional to how far the line is from the center | Slides out on curves → raise; keeps wobbling → lower |
+| `kd` | 0.55 | Damps steering wobble | Zigzags → raise by 0.05; jerks or vibrates → lower |
 | `brake` | 0.78 | Cuts speed when the line is far from the center (0.45–0.95) | Slides out of curves → raise; too slow in curves → lower |
 | `kpb` | 1.45 | Multiplies `kp` when the line is 1.8 channels or more from the center (1.0 = off) | Loses the line in sharp bends → raise; swings out of bends → lower |
 | `piv` | 1.75 | When the line reaches this far out (in channels) and it is not a junction, the robot pivots with the inner wheel reversing. `0` = off | Loses the line at the edge → lower; jerky on gentle curves → raise |
@@ -56,10 +56,10 @@ Change one value at a time, run, then compare. Speeds are in % of full speed, di
 | Command | Value | What it does | When to change |
 |---|---:|---|---|
 | `wpid` | 1 | `1` = each wheel keeps its target speed using the encoder; `0` = direct PWM | Keep `1`; use `0` only to test without encoders |
-| `vfull` | 1583 | Wheel speed at 100 % power (mm/s). Set by `wcal`; `0` turns wheel speed control off | Run `wcal` again after changing motors, wheels or gearbox |
+| `vfull` | 1157.63 | Wheel speed at 100 % power (mm/s). Set by `wcal`; `0` turns wheel speed control off | Run `wcal` again after changing motors, wheels or gearbox |
 | `wkp` | 1.5 | Wheel speed controller: reaction to speed error | Wheels surge or oscillate → lower |
 | `wki` | 6 | Wheel speed controller: removes steady speed error | Wheels slow down under load → raise; slow oscillation → lower |
-| `dband` | 25 | Power (%) below which the loaded robot does not move. Added to every wheel command so the controller does not have to push through it. Set by `wcal` | Run `wcal` again after changing motors or wheels |
+| `dband` | 0 | Power (%) below which the loaded robot does not move. Added to every wheel command so the controller does not have to push through it. Set by `wcal` | Run `wcal` again after changing motors or wheels |
 
 ## Junctions and clusters
 
@@ -69,7 +69,7 @@ Change one value at a time, run, then compare. Speeds are in % of full speed, di
 | `pref` | 0 | Side taken at a T-junction: `0` = left, `1` = right | Set to the side the track needs |
 | `jnmode` | 1 | Within 60 cm of a junction or cluster, use the careful following mode that takes the right branch at touching circles and squares | Keep `1` |
 | `cluster` | 1 | Square clusters and back-to-back junctions: `1` = hold heading and turn at the apex, `0` = plain handling | Keep `1` |
-| `vclust` | 22 | Speed inside a square cluster; slower means less overshoot | Overshoots inside the grid → lower |
+| `vclust` | 40 | Speed inside a square cluster; slower means less overshoot | Overshoots inside the grid → lower |
 | `pclust` | 2 | Side taken at a perpendicular T inside a square cluster: `0` = left, `1` = right, `2` = same as `pref` | Set when the grid needs a fixed side |
 | `uturn` | 1 | Remembers the path already driven so the robot does not turn back the way it came. `0` = off | Keep `1` |
 | `mask` | 0 | Turns off faulty sensor channels: D1 = 1, D2 = 2, D3 = 4, D4 = 8, D5 = 16, D6 = 32, D7 = 64, D8 = 128; add values for several | A channel reads wrong → set its value (D8 bad → `mask 128`) |
@@ -81,24 +81,24 @@ The robot avoids in four segments: ① turn out by `aout`, ② drive `out` diago
 
 | Command | Value | What it does | When to change |
 |---|---:|---|---|
-| `obs` | 400 | Distance (mm) at which the VL53L0X triggers avoidance. In ARC mode a brick closer than about half of `obs` falls back to stop and pivot | Nose hits the brick while turning out → raise; avoids too early → lower |
+| `obs` | 280 | Distance (mm) at which the VL53L0X triggers avoidance. In ARC mode a brick closer than about half of `obs` falls back to stop and pivot | Nose hits the brick while turning out → raise; avoids too early → lower |
 | `side` | 0 | Avoid side: `0` = left, `1` = right | Pick the side with free space |
-| `avmode` | 3 | `0` = robot measures the brick and plans the path, `1` = fixed distances with a stop after each segment, `2` = fixed distances without stopping between segments, `3` = ARC: out, parallel and back in one smooth curve without stopping | Current default `3`; `2` is the proven fallback |
+| `avmode` | 2 | `0` = robot measures the brick and plans the path, `1` = fixed distances with a stop after each segment, `2` = fixed distances without stopping between segments, `3` = ARC: out, parallel and back in one smooth curve without stopping | Championship setup: `2`. `3` is faster but was not used in the final |
 | `aout` | 58 | ① Turn-out angle (30–90°) | Too close to the brick → raise; swings out too wide → lower |
 | `out` | 76 | ② Diagonal distance after turning out (mm) | Goes out too far → lower; scrapes the brick side → raise |
-| `par` | 300 | ③ Parallel distance to pass the brick (mm) | Goes too far → lower; tail scrapes the brick on the way back → raise |
+| `par` | 500 | ③ Parallel distance to pass the brick (mm) | Goes too far → lower; tail scrapes the brick on the way back → raise |
 | `aback` | 65 | ④ Return angle to the line (20–90°) | Crosses the line too far → lower; return too slow → raise |
-| `retm` | 0 | Reaching the line again: `1` = brake, center on the line, then turn (reliable); `0` = follow an arc onto the line (faster, needs an accurate `sens`). Also used by ARC mode | `1` is safer; `0` is faster |
+| `retm` | 1 | Reaching the line again: `1` = brake, center on the line, then turn (reliable); `0` = follow an arc onto the line (faster, needs an accurate `sens`). Also used by ARC mode | `1` is safer; `0` is faster |
 | `avscan` | 0 | `1` = also look for the line during ② and ③; `0` = only while returning | Keep `0` on narrow tracks so the robot does not catch another line |
-| `vout` | 51 | Speed in ② | Slides past the set distance → lower |
-| `vpar` | 51 | Speed in ③ | Misses the line on a curve → lower |
-| `vret` | 44 | Speed while returning (drops further near the line) | Crosses the line widely → lower |
-| `vturn` | 51 | Turn speed in ① and ④ | Overshoots the angle → lower |
-| `brev` | 75 | Reverse power used to brake at the end of a segment (%). `0` = short-brake only | Still slides → raise (40–60); jerks backward → lower |
-| `bms` | 90 | Maximum braking time (ms) | Typical 40–80 |
+| `vout` | 70 | Speed in ② | Slides past the set distance → lower |
+| `vpar` | 70 | Speed in ③ | Misses the line on a curve → lower |
+| `vret` | 60 | Speed while returning (drops further near the line) | Crosses the line widely → lower |
+| `vturn` | 70 | Turn speed in ① and ④ | Overshoots the angle → lower |
+| `brev` | 35 | Reverse power used to brake at the end of a segment (%). `0` = short-brake only | Still slides → raise (40–60); jerks backward → lower |
+| `bms` | 50 | Maximum braking time (ms) | Typical 40–80 |
 | `dec` | 50 | Slow-down stretch before each stop point (mm) | Still slides past → raise (60–80); avoidance too slow → lower |
-| `lat` | 190 | Sideways offset from the line while passing the brick (mm), used by `avmode 0` and ARC (`avmode 3`) | Scrapes the brick → raise; swings out too wide → lower |
-| `pass` | 40 | Distance driven past the back of the brick before turning back (mm), used by `avmode 0` and ARC | Tail hits the brick on the way back → raise; returns too late → lower |
+| `lat` | 165 | Sideways offset from the line while passing the brick (mm), used by `avmode 0` and ARC (`avmode 3`) | Scrapes the brick → raise; swings out too wide → lower |
+| `pass` | 80 | Distance driven past the back of the brick before turning back (mm), used by `avmode 0` and ARC | Tail hits the brick on the way back → raise; returns too late → lower |
 | `nobs` | 0 | Number of obstacles before the VL53L0X is turned off, so the track border is not taken for a brick. `0` = unlimited | Set `2` if the border triggers false avoidance after both bricks |
 
 ## Map run (DEMO / FAST)
@@ -106,7 +106,7 @@ The robot avoids in four segments: ① turn out by `aout`, ② drive `out` diago
 | Command | Value | What it does | When to change |
 |---|---:|---|---|
 | `mode` | 0 | `0` = normal, `1` = DEMO (drive once and record the track map), `2` = FAST (replay the map). Returns to `0` at power-off; the map is kept | Also selectable on the READY page |
-| `vfast` | 73 | FAST mode: speed when the map says the next 25 cm is straight | Wobbles on straights → lower |
+| `vfast` | 100 | FAST mode: speed when the map says the next 25 cm is straight | Wobbles on straights → lower |
 | `mpre` | 250 | FAST mode: how far before a corner, curve or obstacle to start slowing down (mm) | Overshoots corners → raise (300–400); slows too early → lower |
 
 ## Finish box
@@ -125,7 +125,7 @@ Measure these with a ruler when the mechanics change.
 | `sens` | 115 | Distance from the sensor row to the wheel axle (mm), used at corners and when catching the line again | After moving the sensor bar |
 | `track` | 128 | Distance between the centers of the two wheels (mm), used for turns | After changing wheels or motor mounts |
 | `wheel` | 48 | Wheel diameter including the tire (mm) | After changing wheels |
-| `cpr` | 576.3 | Encoder pulses per wheel turn. Check: push the robot 60 cm, the Sensor page should show D ≈ 600 | After changing motors or gearbox; measure with `cprcnt` |
+| `cpr` | 816.9 | Encoder pulses per wheel turn. Check: push the robot 60 cm, the Sensor page should show D ≈ 600 | After changing motors or gearbox; measure with `cprcnt` |
 
 ## System
 
@@ -133,7 +133,7 @@ Measure these with a ruler when the mechanics change.
 |---|---:|---|---|
 | `roled` | 0 | OLED updates while running: `0` = off, keeps the control loop regular | Keep `0` in the contest |
 | `wifi` | 1 | Wi-Fi access point while idle | Set `0` before the contest: the password is public |
-| `vk` | 0.964 | Correction factor for the battery reading | Set by `vcal`; rarely typed by hand |
+| `vk` | 1 | Correction factor for the battery reading | Set by `vcal`; rarely typed by hand |
 | `vcal <volts>` | – | Type the battery voltage measured with a multimeter (for example `vcal 8.12`); the robot works out `vk` | When the OLED battery voltage differs from the meter |
 
 ## Action commands
@@ -156,22 +156,23 @@ Measure these with a ruler when the mechanics change.
 | `go` | Start a run (same as START) |
 | `log` | Print the event log of the last run |
 
-## Values changed for the new motors
+## Motor setups
 
-C3.13 and later target the faster motors (gearbox about 20.7:1). The 500 rpm values are kept in `src/archive/Robot_Competition_C311b`.
+The championship run used the N20 500 rpm motors (gearbox 29.4:1). From C3.13 to C3.33 the robot was also tuned for a faster gearbox (about 20.7:1); those values are kept below for reference. After changing motors run `wcal` and re-check every speed.
 
-| Command | C3.11b (500 rpm) | C3.31 (new motors) |
+| Command | v1.0.0 (500 rpm, championship) | C3.31 (gearbox ~20.7:1) |
 |---|---:|---:|
 | `kp` | 14.5 | 10.6 |
 | `kd` | 0.55 | 0.4 |
-| `sp` | 76 | 80 |
 | `cspd` | 54 | 39 |
 | `cpr` | 816.9 | 576.3 |
-| `vfull` | 1157.63 | 1583 (measured with `wcal`) |
+| `vfull` | 1157.63 | 1583 |
+| `dband` | 0 | 25 |
 | `vout` / `vpar` | 70 | 51 |
 | `vret` | 60 | 44 |
 | `vturn` | 70 | 51 |
 | `vclust` | 40 | 22 |
+| `avmode` / `obs` | 2 / 280 | 3 / 400 |
 
 ## Old command names
 

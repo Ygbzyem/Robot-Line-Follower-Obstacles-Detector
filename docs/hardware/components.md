@@ -30,7 +30,7 @@ Parts used on the robot, with the price the team paid and where to buy them.
 | 23 | Hex Coupling, 3mm Wheel Coupling | 2 | Connect the motor to the wheel | 52k VND | Shopee | [shopee.vn](https://shopee.vn/product/1485101835/43379572221) |
 | | **Total** | | | **≈ 2,044.7k–2,104.7k VND** | | |
 
-Prices are what the team paid in 2026 and may change. Earlier builds (up to C3.11b) used the JGA N20 500 rpm motor (280k VND each, [Điện Tử Tuyết Nga](https://dientutuyetnga.com/products/jga-n20-dong-co-giam-toc-encoder-500rpm)). The total multiplies each unit price by its quantity; the range comes from the price of the ESP32-S3 board.
+Prices are what the team paid in 2026 and may change. The championship robot (release v1.0.0) runs the JGA N20 500 rpm motor (gearbox 29.4:1, 816.9 encoder counts per wheel turn, 280k VND each, [Điện Tử Tuyết Nga](https://dientutuyetnga.com/products/jga-n20-dong-co-giam-toc-encoder-500rpm)); it was also used up to C3.11b. From C3.13 to C3.33 the robot was tested with a faster gearbox (about 20.7:1). The total multiplies each unit price by its quantity; the range comes from the price of the ESP32-S3 board.
 
 The cells are charged off the robot with a 2S (8.4 V) charger, which is not in this list.
 

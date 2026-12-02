@@ -2,8 +2,8 @@
 
 [English](README.md) | **Tiếng Việt**
 
-Đưa video lên YouTube rồi ghi link vào đây, vì GitHub giới hạn mỗi file 100 MB.
+Video được đăng trên YouTube vì GitHub giới hạn mỗi file 100 MB.
 
 | Video | Firmware | Link |
 |---|---|---|
-| [tên video] | [phiên bản] | [link] |
+| Chung kết F-Maze-Solving, lượt chạy vô địch (56 s) | v1.0.0 (C3.33) | Sắp cập nhật |

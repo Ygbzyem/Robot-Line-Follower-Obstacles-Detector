@@ -33,7 +33,7 @@ PLATFORMIO_SRC_DIR=src/tests/hardware/Test_LineSensor pio run -t upload
 
 | Folder | Version | Description |
 |---|---|---|
-| `Robot_Competition` | C3.31 | Contest firmware currently flashed on the robot, tuned for the new motors (gearbox ~20.7:1): line following, square / hexagon / circle clusters, obstacle avoidance including ARC mode, DEMO/FAST map modes, OLED menu, Serial and Wi-Fi tuning with a web command box. |
+| `Robot_Competition` | v1.0.0 (C3.33) | Championship firmware of the F-Maze-Solving final, with the 500 rpm motor parameters as `USER_CFG`: line following, square / hexagon / circle clusters, obstacle avoidance (flowing and ARC modes), DEMO/FAST map modes, OLED menu, Serial and Wi-Fi tuning with a web command box. |
 
 Only this folder is used in a race. New contest versions replace the file here; the previous file moves to `archive/`.
 
@@ -49,6 +49,7 @@ Earlier contest versions, kept to compare behavior or roll back. They are not fl
 | `Robot_Competition_C` | v3.8 | Version C with wrong-way guard, base of C3.x |
 | `Robot_Competition_C311b` | C3.11b | Best version for 500 rpm motors: hexagon-cluster heading lock, straight start out of the black box |
 | `Robot_Competition_C39` | C3.9 | Circle-cluster exit, avoidance toward the bend, line search in the right direction, anti-stall pivot |
+| `Robot_Competition_C334` | C3.34 | Written after the final: keeps the followed line through an X crossing (better in simulation), ARC avoidance defaults; never raced |
 
 ## prototypes/
 

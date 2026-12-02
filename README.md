@@ -6,8 +6,10 @@
 ![MCU](https://img.shields.io/badge/MCU-ESP32--S3-blue)
 ![Framework](https://img.shields.io/badge/Arduino--ESP32-3.0.7-teal)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-champion-gold)
 
-High-speed line-following robot with obstacle avoidance on ESP32-S3, built for the F-Chip line-maze contest.
+High-speed line-following robot with obstacle avoidance on ESP32-S3, built for the F-Chip line-maze contest. **Champion of the F-Maze-Solving contest, December 2026.**
 
 ![Robot](media/photos/robot.jpg)
 
@@ -20,18 +22,20 @@ High-speed line-following robot with obstacle avoidance on ESP32-S3, built for t
 - DEMO run that records the track map and FAST run that replays it
 - Tuning through an OLED menu, Serial commands or a Wi-Fi page with a command box; all values stored in NVS
 
-## Project Status
+## Results
 
-The robot is still in development for the final round (December 2026).
+The robot won first place in the F-Chip F-Maze-Solving final (December 2026) with a completion time of **56 s**, running release **v1.0.0**: firmware C3.33 and the 500 rpm motor setup stored as `USER_CFG` in the sketch. A video of the run will be linked in [media/videos](media/videos/README.md).
 
 | Part | Status |
 |---|---|
-| Line following, 90° corners, square and hexagon clusters | Working |
-| Obstacle avoidance, stop-and-turn mode (`avmode 2`) | Working |
-| DEMO / FAST map runs | Working |
-| New faster motors (gearbox ~20.7:1) | Tuning |
-| ARC obstacle avoidance (`avmode 3`) | Tuning on the real track |
-| Circle cluster | In progress |
+| Line following, 90° corners, zigzags, dashed lines | Done |
+| Square and hexagon clusters | Done, high success rate on the real track |
+| Touching-circle cluster | Works, but passing it on the real track was inconsistent and depended on luck |
+| Obstacle avoidance, flowing mode (`avmode 2`) | Done, used in the final |
+| ARC obstacle avoidance (`avmode 3`) | Works, not used in the final |
+| Self-crossing loop (X crossing) | Open; experiment kept in `src/archive/Robot_Competition_C334` |
+
+The project is closed. The full project report (design, algorithms, simulation results, in English and Vietnamese) is attached to the [v1.0.0 release](https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector/releases/tag/v1.0.0).
 
 ## Repository Structure
 
@@ -58,9 +62,10 @@ line-follower-robot/
 ├── src/
 │   ├── README.md                          # what each folder contains
 │   ├── competition/                       # RUNNING on the robot
-│   │   └── Robot_Competition/             # contest firmware C3.31
+│   │   └── Robot_Competition/             # contest firmware v1.0.0 (C3.33), championship
 │   │
 │   ├── archive/                           # earlier contest versions, not flashed any more
+│   │   ├── Robot_Competition_C334/        # C3.34  X-crossing experiment after the final
 │   │   ├── Robot_Competition_v31/         # v3.1   DEMO / FAST map modes
 │   │   ├── Robot_Competition_C311b/       # C3.11b best version for 500 rpm motors
 │   │   ├── Robot_Competition_C39/         # C3.9   circle-cluster exit, anti-stall pivot
@@ -107,7 +112,7 @@ Each sketch sits in a folder with the same name (`Robot_Competition/Robot_Compet
 
 ## Hardware
 
-ESP32-S3 (MakerEDU MKE-K01 + MKE-B01 shield), 2 × N20 encoder motors on a TB6612FNG, 8-channel analog line sensor, VL53L0X, MPU6050, SSD1306 OLED, 3 buttons, buzzer, 2S 18650 battery.
+ESP32-S3 (MakerEDU MKE-K01 + MKE-B01 shield), 2 × N20 500 rpm encoder motors (gearbox 29.4:1) on a TB6612FNG, 8-channel analog line sensor, VL53L0X, MPU6050, SSD1306 OLED, 3 buttons, buzzer, 2S 18650 battery.
 
 - Parts, prices and shops: [docs/hardware/components.md](docs/hardware/components.md)
 - Pin mapping: [docs/hardware/pinout.md](docs/hardware/pinout.md)
@@ -197,7 +202,7 @@ Libraries (Adafruit_VL53L0X, Adafruit GFX, Adafruit SSD1306, Pololu VL53L0X) are
 
 1. Power on with the wheels lifted. The Serial banner prints the battery voltage and `MPU OK`, `VL53 OK`.
 2. `cal` calibrates the line sensor, `raw` checks that all 8 channels change between black and white.
-3. `wcal` measures the wheel speed at 100 % for the speed control.
+3. `reset` loads the championship parameters from `USER_CFG`; `wcal` measures the wheel speed again after a motor change.
 4. Start with `sp 30` and `vmax 30`, then raise the speed step by step.
 
 ## Testing
@@ -226,11 +231,12 @@ Every command, its current value and when to change it: [docs/tuning/README.md](
 
 ## Version History
 
-The robot runs `src/competition/Robot_Competition` (C3.31). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
+The robot runs `src/competition/Robot_Competition` (release v1.0.0, firmware C3.33). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Folder | Summary |
 |---|---|---|
-| C3.31 | `src/competition/Robot_Competition` | Latest contest firmware for the new motors: ARC avoidance, circle cluster, web command box |
+| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Championship firmware: circle-cluster arc following, stale corner-lock fix, 500 rpm parameters |
+| C3.34 | `src/archive/Robot_Competition_C334` | X-crossing experiment written after the final, not used in a race |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Best version for 500 rpm motors: hexagon-cluster heading lock, straight start out of the black box |
 | C3.9 | `src/archive/Robot_Competition_C39` | Circle-cluster exit, avoidance toward the bend, anti-stall pivot |
 | v3.9.1 | `src/archive/Robot_Competition_B` | Parallel version B |
@@ -242,9 +248,15 @@ The robot runs `src/competition/Robot_Competition` (C3.31). Earlier contest vers
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Author
+## Team
 
-**Phạm Minh Tùng** — Semiconductor IC Design, FPT University.
+Semiconductor IC Design, FPT University:
+
+- Võ Châu Tuấn
+- Phạm Minh Tùng
+- Nguyễn Viết Hùng
+- Trần Tuấn Lâm
+
 ## License
 
 [MIT](LICENSE) © 2026 Phạm Minh Tùng
