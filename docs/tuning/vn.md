@@ -2,7 +2,7 @@
 
 [English](README.md) | **Tiếng Việt**
 
-Mọi thông số của firmware thi đấu (`src/competition/Robot_Competition`) đều chỉnh được mà không cần nạp lại code. Trang này liệt kê từng lệnh, giá trị trong bản phát hành v1.0.0 (firmware C3.33 với cấu hình vô địch trên motor 500 rpm) và khi nào nên chỉnh.
+Mọi thông số của firmware thi đấu (`src/competition/Robot_Competition`) đều chỉnh được mà không cần nạp lại code. Trang này liệt kê từng lệnh, giá trị trong bản phát hành v1.0.0 (firmware C3.33 với cấu hình chạy tốt nhất trên motor 500 rpm) và khi nào nên chỉnh.
 
 ## Cách gửi lệnh
 
@@ -83,7 +83,7 @@ Xe né theo bốn đoạn: ① quay ra góc `aout`, ② đi chéo `out`, ③ đi
 |---|---:|---|---|
 | `obs` | 280 | Khoảng cách (mm) mà VL53L0X bắt đầu kích hoạt né. Ở chế độ ARC, gạch gần hơn khoảng một nửa `obs` thì xe quay về kiểu dừng rồi xoay | Mũi xe đụng gạch khi quay ra → tăng; né quá sớm → giảm |
 | `side` | 0 | Bên né: `0` = trái, `1` = phải | Chọn bên còn chỗ trống |
-| `avmode` | 2 | `0` = xe tự đo viên gạch và tính đường né, `1` = khoảng cách cố định, dừng sau mỗi đoạn, `2` = khoảng cách cố định, không dừng giữa các đoạn, `3` = ARC: ra, song song và về bằng một đường cong liền, không dừng | Cấu hình vô địch: `2`. `3` nhanh hơn nhưng không dùng ở chung kết |
+| `avmode` | 2 | `0` = xe tự đo viên gạch và tính đường né, `1` = khoảng cách cố định, dừng sau mỗi đoạn, `2` = khoảng cách cố định, không dừng giữa các đoạn, `3` = ARC: ra, song song và về bằng một đường cong liền, không dừng | Cấu hình của v1.0.0: `2`. `3` nhanh hơn nhưng không dùng ở chung kết |
 | `aout` | 58 | ① Góc quay ra (30–90°) | Đi sát gạch quá → tăng; ra quá rộng → giảm |
 | `out` | 76 | ② Quãng đi chéo sau khi quay ra (mm) | Ra quá xa → giảm; quẹt cạnh gạch → tăng |
 | `par` | 500 | ③ Quãng đi song song để vượt qua gạch (mm) | Đi quá xa → giảm; đuôi xe quẹt gạch khi quay về → tăng |
@@ -158,9 +158,9 @@ Xe né theo bốn đoạn: ① quay ra góc `aout`, ② đi chéo `out`, ③ đi
 
 ## Cấu hình motor
 
-Lượt chạy vô địch dùng motor N20 500 rpm (hộp số 29,4:1). Từ C3.13 tới C3.33 robot cũng được chỉnh cho hộp số nhanh hơn (khoảng 20,7:1); các giá trị đó được giữ bên dưới để tham khảo. Sau khi đổi motor hãy chạy `wcal` và kiểm tra lại mọi tốc độ.
+Cấu hình v1.0.0 (hạng 1) dùng motor N20 500 rpm (hộp số 29,4:1). Từ C3.13 tới C3.33 robot cũng được chỉnh cho hộp số nhanh hơn (khoảng 20,7:1); các giá trị đó được giữ bên dưới để tham khảo. Sau khi đổi motor hãy chạy `wcal` và kiểm tra lại mọi tốc độ.
 
-| Lệnh | v1.0.0 (500 rpm, vô địch) | C3.31 (hộp số ~20,7:1) |
+| Lệnh | v1.0.0 (500 rpm) | C3.31 (hộp số ~20,7:1) |
 |---|---:|---:|
 | `kp` | 14.5 | 10.6 |
 | `kd` | 0.55 | 0.4 |

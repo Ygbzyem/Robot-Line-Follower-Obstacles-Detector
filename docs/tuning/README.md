@@ -2,7 +2,7 @@
 
 **English** | [Tiếng Việt](vn.md)
 
-Every setting of the contest firmware (`src/competition/Robot_Competition`) can be changed without re-flashing. This page lists each command, its value in release v1.0.0 (firmware C3.33 with the championship setup on the 500 rpm motors) and when to change it.
+Every setting of the contest firmware (`src/competition/Robot_Competition`) can be changed without re-flashing. This page lists each command, its value in release v1.0.0 (firmware C3.33 with the best-performing setup on the 500 rpm motors) and when to change it.
 
 ## How to send a command
 
@@ -83,7 +83,7 @@ The robot avoids in four segments: ① turn out by `aout`, ② drive `out` diago
 |---|---:|---|---|
 | `obs` | 280 | Distance (mm) at which the VL53L0X triggers avoidance. In ARC mode a brick closer than about half of `obs` falls back to stop and pivot | Nose hits the brick while turning out → raise; avoids too early → lower |
 | `side` | 0 | Avoid side: `0` = left, `1` = right | Pick the side with free space |
-| `avmode` | 2 | `0` = robot measures the brick and plans the path, `1` = fixed distances with a stop after each segment, `2` = fixed distances without stopping between segments, `3` = ARC: out, parallel and back in one smooth curve without stopping | Championship setup: `2`. `3` is faster but was not used in the final |
+| `avmode` | 2 | `0` = robot measures the brick and plans the path, `1` = fixed distances with a stop after each segment, `2` = fixed distances without stopping between segments, `3` = ARC: out, parallel and back in one smooth curve without stopping | Setup of v1.0.0: `2`. `3` is faster but was not used in the final |
 | `aout` | 58 | ① Turn-out angle (30–90°) | Too close to the brick → raise; swings out too wide → lower |
 | `out` | 76 | ② Diagonal distance after turning out (mm) | Goes out too far → lower; scrapes the brick side → raise |
 | `par` | 500 | ③ Parallel distance to pass the brick (mm) | Goes too far → lower; tail scrapes the brick on the way back → raise |
@@ -158,9 +158,9 @@ Measure these with a ruler when the mechanics change.
 
 ## Motor setups
 
-The championship run used the N20 500 rpm motors (gearbox 29.4:1). From C3.13 to C3.33 the robot was also tuned for a faster gearbox (about 20.7:1); those values are kept below for reference. After changing motors run `wcal` and re-check every speed.
+The v1.0.0 setup (1st place) uses the N20 500 rpm motors (gearbox 29.4:1). From C3.13 to C3.33 the robot was also tuned for a faster gearbox (about 20.7:1); those values are kept below for reference. After changing motors run `wcal` and re-check every speed.
 
-| Command | v1.0.0 (500 rpm, championship) | C3.31 (gearbox ~20.7:1) |
+| Command | v1.0.0 (500 rpm) | C3.31 (gearbox ~20.7:1) |
 |---|---:|---:|
 | `kp` | 14.5 | 10.6 |
 | `kd` | 0.55 | 0.4 |

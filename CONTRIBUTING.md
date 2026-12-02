@@ -19,7 +19,7 @@
 
 ## Versioning and releases
 
-Releases follow [Semantic Versioning 2.0.0](https://semver.org/) from `1.0.0` (the championship firmware). Every release is an annotated Git tag `vMAJOR.MINOR.PATCH` on `main` and a GitHub Release.
+Releases follow [Semantic Versioning 2.0.0](https://semver.org/) from `1.0.0` (the best-performing contest firmware). Every release is an annotated Git tag `vMAJOR.MINOR.PATCH` on `main` and a GitHub Release.
 
 | Change | Example | New version |
 |---|---|---|

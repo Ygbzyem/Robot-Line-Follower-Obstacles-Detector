@@ -34,7 +34,7 @@ Remove-Item Env:PLATFORMIO_SRC_DIR
 
 | Thư mục | Phiên bản | Mô tả |
 |---|---|---|
-| `Robot_Competition` | v1.0.0 (C3.33) | Firmware vô địch vòng chung kết F-Maze-Solving, thông số cho motor 500 rpm nằm trong `USER_CFG`, chia thành nhiều tab theo chức năng ([kiến trúc hệ thống](../docs/architecture/system_architecture.md#firmware-structure), tiếng Anh): dò line, cụm ô vuông / lục giác / hình tròn, né vật cản (kiểu liền mạch và ARC), chế độ DEMO/FAST theo bản đồ, menu OLED, chỉnh thông số qua Serial và Wi-Fi có ô nhập lệnh trên web. |
+| `Robot_Competition` | v1.0.0 (C3.33) | Bản firmware thi đấu chạy tốt nhất (hạng 1 vòng chung kết F-Maze-Solving), thông số cho motor 500 rpm nằm trong `USER_CFG`, chia thành nhiều tab theo chức năng ([kiến trúc hệ thống](../docs/architecture/system_architecture.md#firmware-structure), tiếng Anh): dò line, cụm ô vuông / lục giác / hình tròn, né vật cản (kiểu liền mạch và ARC), chế độ DEMO/FAST theo bản đồ, menu OLED, chỉnh thông số qua Serial và Wi-Fi có ô nhập lệnh trên web. |
 
 Chỉ thư mục này được dùng khi thi. Khi có bản thi đấu mới, file mới thay vào đây, còn file cũ chuyển sang `archive/`.
 

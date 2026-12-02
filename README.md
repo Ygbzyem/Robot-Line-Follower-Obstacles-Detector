@@ -7,9 +7,9 @@
 ![Framework](https://img.shields.io/badge/Arduino--ESP32-3.0.7-teal)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Release](https://img.shields.io/badge/release-v1.0.0-blue)
-![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-champion-gold)
+![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-1st%20place-gold)
 
-High-speed line-following robot with obstacle avoidance on ESP32-S3, built for the F-Chip line-maze contest. **Champion of the F-Maze-Solving contest, December 2026.**
+High-speed line-following robot with obstacle avoidance on ESP32-S3, built for the F-Chip line-maze contest. **Achievement: 1st place in the F-Maze-Solving contest, December 2026.**
 
 ![Robot](media/photos/robot.jpg)
 
@@ -24,7 +24,7 @@ High-speed line-following robot with obstacle avoidance on ESP32-S3, built for t
 
 ## Results
 
-The robot won first place in the F-Chip F-Maze-Solving final (December 2026) with a completion time of **56 s**, running release **v1.0.0**: firmware C3.33 and the 500 rpm motor setup stored as `USER_CFG` in the sketch. Video of the run: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (see also [media/videos](media/videos/README.md)).
+Release **v1.0.0** is the best-performing version of the firmware: C3.33 with the 500 rpm motor setup stored as `USER_CFG` in the sketch. Achievement: 1st place in the F-Chip F-Maze-Solving final (December 2026), completion time **56 s**. Video of the run: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (see also [media/videos](media/videos/README.md)).
 
 | Part | Status |
 |---|---|
@@ -208,7 +208,7 @@ Libraries (Adafruit_VL53L0X, Adafruit GFX, Adafruit SSD1306, Pololu VL53L0X) are
 
 1. Power on with the wheels lifted. The Serial banner prints the battery voltage and `MPU OK`, `VL53 OK`.
 2. `cal` calibrates the line sensor, `raw` checks that all 8 channels change between black and white.
-3. `reset` loads the championship parameters from `USER_CFG`; `wcal` measures the wheel speed again after a motor change.
+3. `reset` loads the v1.0.0 parameters from `USER_CFG`; `wcal` measures the wheel speed again after a motor change.
 4. Start with `sp 30` and `vmax 30`, then raise the speed step by step.
 
 ## Testing
@@ -247,7 +247,7 @@ The robot ran `src/competition/Robot_Competition` in the final (release v1.0.0, 
 
 | Version | Folder | Summary |
 |---|---|---|
-| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Championship firmware: circle-cluster arc following, stale corner-lock fix, 500 rpm parameters |
+| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Best-performing firmware (1st place, 56 s): circle-cluster arc following, stale corner-lock fix, 500 rpm parameters |
 | C3.34 | `src/archive/Robot_Competition_C334` | X-crossing experiment written after the final, not used in a race |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Best version for 500 rpm motors: hexagon-cluster heading lock, straight start out of the black box |
 | C3.9 | `src/archive/Robot_Competition_C39` | Circle-cluster exit, avoidance toward the bend, anti-stall pivot |

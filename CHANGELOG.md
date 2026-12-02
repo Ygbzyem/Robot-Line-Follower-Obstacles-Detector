@@ -22,7 +22,7 @@ All notable changes to the contest firmware. Format based on [Keep a Changelog](
 
 ## [1.0.0] - 2026-12-02
 
-**Championship release.** The robot won the F-Chip F-Maze-Solving final with this firmware (completion time 56 s). Code = C3.33; `USER_CFG` = the parameters used in the final on the N20 500 rpm motors (gearbox 29.4:1). Git tag `v1.0.0`.
+**Best-performing release.** Firmware used in the F-Chip F-Maze-Solving final: 1st place, completion time 56 s. Code = C3.33; `USER_CFG` = the parameters used in the final on the N20 500 rpm motors (gearbox 29.4:1). Git tag `v1.0.0`.
 
 ### Changed
 - `USER_CFG` of the final: `kp 14.5`, `kd 0.55`, `sp 80`, `vmax 100`, `cspd 54`, `cpr 816.9`, `vfull 1157.63`, `dband 0`, `vclust 40`, `avmode 2`, `obs 280`, `lat 165`, `pass 80`, `par 500`, `retm 1`, `vout 70`, `vpar 70`, `vret 60`, `vturn 70`, `brev 35`, `bms 50`. After flashing run `reset`, then `cal`.

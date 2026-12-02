@@ -7,9 +7,9 @@
 ![Framework](https://img.shields.io/badge/Arduino--ESP32-3.0.7-teal)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Release](https://img.shields.io/badge/release-v1.0.0-blue)
-![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-champion-gold)
+![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-1st%20place-gold)
 
-Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cuộc thi robot dò line mê cung của F-Chip. **Vô địch cuộc thi F-Maze-Solving, tháng 12/2026.**
+Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cuộc thi robot dò line mê cung của F-Chip. **Thành tích: hạng 1 cuộc thi F-Maze-Solving, tháng 12/2026.**
 
 ![Robot](media/photos/robot.jpg)
 
@@ -24,7 +24,7 @@ Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cu�
 
 ## Kết quả
 
-Xe giành giải nhất vòng chung kết F-Maze-Solving của F-Chip (tháng 12/2026) với thời gian hoàn thành **56 s**, chạy bản phát hành **v1.0.0**: firmware C3.33 và cấu hình motor 500 rpm lưu trong `USER_CFG` của sketch. Video lượt chạy: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (xem thêm [media/videos](media/videos/vn.md)).
+Bản phát hành **v1.0.0** là phiên bản firmware chạy tốt nhất: C3.33 với cấu hình motor 500 rpm lưu trong `USER_CFG` của sketch. Thành tích: hạng 1 vòng chung kết F-Maze-Solving của F-Chip (tháng 12/2026), thời gian hoàn thành **56 s**. Video lượt chạy: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (xem thêm [media/videos](media/videos/vn.md)).
 
 | Phần | Trạng thái |
 |---|---|
@@ -210,7 +210,7 @@ Các thư viện (Adafruit_VL53L0X, Adafruit GFX, Adafruit SSD1306, Pololu VL53L
 
 1. Bật nguồn khi bánh đang nhấc lên. Serial in ra điện áp pin và `MPU OK`, `VL53 OK`.
 2. Lệnh `cal` hiệu chuẩn cảm biến line, lệnh `raw` kiểm tra cả 8 mắt đều thay đổi giữa đen và trắng.
-3. Lệnh `reset` nạp bộ thông số vô địch từ `USER_CFG`; chạy lại `wcal` để đo tốc độ bánh sau khi đổi motor.
+3. Lệnh `reset` nạp bộ thông số v1.0.0 từ `USER_CFG`; chạy lại `wcal` để đo tốc độ bánh sau khi đổi motor.
 4. Chạy thử với `sp 30` và `vmax 30`, sau đó tăng dần tốc độ.
 
 ## Kiểm tra phần cứng
@@ -249,7 +249,7 @@ Xe đã chạy `src/competition/Robot_Competition` ở chung kết (bản phát 
 
 | Phiên bản | Thư mục | Tóm tắt |
 |---|---|---|
-| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Firmware vô địch: bám cung trong cụm vòng tròn, sửa lỗi khoá góc bị kẹt, thông số cho motor 500 rpm |
+| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Bản firmware chạy tốt nhất (hạng 1, 56 s): bám cung trong cụm vòng tròn, sửa lỗi khoá góc bị kẹt, thông số cho motor 500 rpm |
 | C3.34 | `src/archive/Robot_Competition_C334` | Bản thử xử lý giao cắt chữ X viết sau chung kết, không dùng thi đấu |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Bản tốt nhất cho motor 500 rpm: khoá hướng trong cụm lục giác, xuất phát đi thẳng ra khỏi ô đen |
 | C3.9 | `src/archive/Robot_Competition_C39` | Thoát cụm vòng tròn, né về phía cua, chống kẹt khi xoay |

@@ -33,7 +33,7 @@ PLATFORMIO_SRC_DIR=src/tests/hardware/Test_LineSensor pio run -t upload
 
 | Folder | Version | Description |
 |---|---|---|
-| `Robot_Competition` | v1.0.0 (C3.33) | Championship firmware of the F-Maze-Solving final, with the 500 rpm motor parameters as `USER_CFG`, split into tabs by function ([system architecture](../docs/architecture/system_architecture.md#firmware-structure)): line following, square / hexagon / circle clusters, obstacle avoidance (flowing and ARC modes), DEMO/FAST map modes, OLED menu, Serial and Wi-Fi tuning with a web command box. |
+| `Robot_Competition` | v1.0.0 (C3.33) | Best-performing contest firmware (1st place in the F-Maze-Solving final), with the 500 rpm motor parameters as `USER_CFG`, split into tabs by function ([system architecture](../docs/architecture/system_architecture.md#firmware-structure)): line following, square / hexagon / circle clusters, obstacle avoidance (flowing and ARC modes), DEMO/FAST map modes, OLED menu, Serial and Wi-Fi tuning with a web command box. |
 
 Only this folder is used in a race. New contest versions replace the file here; the previous file moves to `archive/`.
 

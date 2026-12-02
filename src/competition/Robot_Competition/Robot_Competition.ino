@@ -1,7 +1,7 @@
 /*
   LINE ROBOT - CONTEST FIRMWARE                                  release v1.0.0 (build C3.33)
   ------------------------------------------------------------------------------------------
-  Championship firmware of the F-Chip F-Maze-Solving final (December 2026, 1st place, 56 s).
+  Best-performing contest firmware. Achievement: 1st place in the F-Chip F-Maze-Solving final (December 2026, 56 s).
   ESP32-S3 (Arduino-ESP32 3.0.7), 8-channel photoresistor line sensor, 2 x N20 500 rpm encoder motors on a TB6612FNG,
   MPU6050 gyro, VL53L0X distance sensor, SSD1306 OLED, 3 buttons, buzzer, 2S Li-ion pack.
 
@@ -39,7 +39,7 @@ struct Tr { uint16_t t; int32_t d; int8_t p; uint8_t v; char ph; uint8_t nb; uin
 // ================= TUNED PARAMETERS (USER_CFG) =================
 // Loaded on the first flash (no parameters stored yet) or after 'reset'; parameters already stored in NVS are kept.
 // To update: run 'export' (Serial or web page), copy the whole line and paste it between the double quotes below.
-const char* USER_CFG = "kp 14.5;kd 0.55;sp 80;vmax 100;cspd 54;vfast 100;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 816.9;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 1;obs 280;lat 165;pass 80;nobs 0;side 0;avmode 2;aout 58;aback 65;out 76;par 500;vout 70;vpar 70;vret 60;vturn 70;retm 1;brev 35;bms 50;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1157.63;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 40;pclust 2;dband 0";   // CHAMPIONSHIP SETUP (02/12): 500 rpm N20 gearbox 29.4:1, stop-and-turn avoidance (avmode 2)
+const char* USER_CFG = "kp 14.5;kd 0.55;sp 80;vmax 100;cspd 54;vfast 100;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 816.9;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 1;obs 280;lat 165;pass 80;nobs 0;side 0;avmode 2;aout 58;aback 65;out 76;par 500;vout 70;vpar 70;vret 60;vturn 70;retm 1;brev 35;bms 50;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1157.63;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 40;pclust 2;dband 0";   // setup used in the final (02/12): 500 rpm N20 gearbox 29.4:1, stop-and-turn avoidance (avmode 2)
 // ================= HARDWARE AND ALGORITHM CONSTANTS =================
 bool REV_L = true;     // LEFT motor reversed (confirmed)
 bool REV_R = false;

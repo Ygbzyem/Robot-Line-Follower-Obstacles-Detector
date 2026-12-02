@@ -20,7 +20,7 @@ date-released: "2026-12-02"
 license: MIT
 repository-code: "https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector"
 abstract: >-
-  ESP32-S3 line-following robot that won the F-Chip F-Maze-Solving contest (December 2026)
+  ESP32-S3 line-following robot that took 1st place in the F-Chip F-Maze-Solving contest (December 2026)
   with a completion time of 56 s. Eight-channel photoresistor line sensing with lag compensation,
   per-wheel speed control, PD steering, gyro heading keeping through square, hexagon and circle
   junction clusters, and obstacle avoidance with a VL53L0X distance sensor.
