@@ -1,6 +1,10 @@
 /*
   LINE ROBOT - CONTEST FIRMWARE (official contest track)                   version C3 (from C2)
   --------------------------------------------------------------------------------
+  RELEASE v1.0.0 (02/12/2026) - CHAMPIONSHIP FIRMWARE, F-Maze-Solving contest (1st place).
+                    Code = C3.33 unchanged. USER_CFG = the parameters used in the final: N20 500 rpm motors (gearbox 29.4:1, cpr 816.9,
+                    vfull 1157.63), photoresistor 8-channel bar (lag 8), stop-and-turn obstacle avoidance (avmode 2, obs 280).
+                    After flashing: 'reset' loads USER_CFG, then 'cal' on the track.
   VERSION C3.33 (02/12): official track log - after line losses the robot turned the WRONG WAY, spun 190-230 deg and grabbed the old line
                     backward ('D' turn 180). Cause: the corner lock (cornerSide) never cleared - it needed 2 black channels centered, but at 12 mm
                     spacing the real line often blackens ONE -> the next corner on the other side was ignored ('h') and the stale side was used.
@@ -242,7 +246,7 @@ struct Tr { uint16_t t; int32_t d; int8_t p; uint8_t v; char ph; uint8_t nb; uin
 // ================= YOUR PARAMETERS =================
 // Loaded automatically when: the code is flashed for the first time (no parameters yet), or after 'reset'. New code still KEEPS the parameters stored in the robot.
 // UPDATE: type 'export' in the Serial Monitor -> copy the whole line -> paste between the 2 double quotes below (replace the old line).
-const char* USER_CFG = "kp 10.6;kd 0.4;sp 80;vmax 100;cspd 39;vfast 73;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 576.3;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 1;obs 400;lat 190;pass 40;nobs 0;side 0;avmode 3;aout 58;aback 65;out 76;par 300;vout 51;vpar 51;vret 44;vturn 51;retm 0;brev 75;bms 90;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1583;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 22;pclust 2;dband 25";   // 28/11: your tuned parameters after C3.25 (obs 400, brev 75, bms 90, par 300)
+const char* USER_CFG = "kp 14.5;kd 0.55;sp 80;vmax 100;cspd 54;vfast 100;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 816.9;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 1;obs 280;lat 165;pass 80;nobs 0;side 0;avmode 2;aout 58;aback 65;out 76;par 500;vout 70;vpar 70;vret 60;vturn 70;retm 1;brev 35;bms 50;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1157.63;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 40;pclust 2;dband 0";   // CHAMPIONSHIP SETUP (02/12): 500 rpm N20 gearbox 29.4:1, stop-and-turn avoidance (avmode 2)
 // ================= EDIT HERE =================
 bool REV_L = true;     // LEFT motor reversed (confirmed)
 bool REV_R = false;
@@ -3163,7 +3167,7 @@ void wifiStop() {
 // print the whole log (parameters + results + events + 50 ms table) through out()
 template <class F> void writeLog(F out) {
   char b[160];
-  snprintf(b, sizeof b, "LINE ROBOT C3.33 | battery %.2f V | MPU %s VL53 %s\n", vbat, mpuOk ? "OK" : "NO", vlOk ? "OK" : "NO"); out(b);
+  snprintf(b, sizeof b, "LINE ROBOT C3.33 v1.0.0 | battery %.2f V | MPU %s VL53 %s\n", vbat, mpuOk ? "OK" : "NO", vlOk ? "OK" : "NO"); out(b);
   snprintf(b, sizeof b, "kp %.2f kd %.3f sp %d vmax %d | cpr %.0f wheel %.1f track %.0f sens %.0f fin %.0f\n",
            cfg.kp, cfg.kd, cfg.base, cfg.vmax, cfg.cpr, cfg.wheel, cfg.track, cfg.sensAx, cfg.finMin); out(b);
   snprintf(b, sizeof b, "obs %.0f lat %.0f pass %.0f aout %.0f aback %.0f nobs %d side %s | enc %+d %+d gyro %+d\n",
