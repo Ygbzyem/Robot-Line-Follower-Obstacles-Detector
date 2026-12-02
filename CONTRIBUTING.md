@@ -31,7 +31,7 @@ Releases follow [Semantic Versioning 2.0.0](https://semver.org/) from `1.0.0` (t
 - Release steps:
   1. Test the build on the track and keep the log.
   2. Move the `## [Unreleased]` notes in `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD` heading and add its link at the bottom of the file.
-  3. Update the banner string in the sketch and commit: `chore(release): x.y.z`.
+  3. Update the banner string (`LINE ROBOT C3.xx vx.y.z` in `k_web.ino`) and commit: `chore(release): x.y.z`.
   4. Tag and push: `git tag -a vx.y.z -m "..."`, `git push origin main`, `git push origin vx.y.z`.
   5. Create the GitHub Release from the tag and paste the CHANGELOG section as the notes.
 - When a new contest version replaces `src/competition/Robot_Competition`, copy the previous sketch to `src/archive/Robot_Competition_<build>/` first.

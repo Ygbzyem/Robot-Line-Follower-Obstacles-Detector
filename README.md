@@ -24,7 +24,7 @@ High-speed line-following robot with obstacle avoidance on ESP32-S3, built for t
 
 ## Results
 
-The robot won first place in the F-Chip F-Maze-Solving final (December 2026) with a completion time of **56 s**, running release **v1.0.0**: firmware C3.33 and the 500 rpm motor setup stored as `USER_CFG` in the sketch. A video of the run will be linked in [media/videos](media/videos/README.md).
+The robot won first place in the F-Chip F-Maze-Solving final (December 2026) with a completion time of **56 s**, running release **v1.0.0**: firmware C3.33 and the 500 rpm motor setup stored as `USER_CFG` in the sketch. Video of the run: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (see also [media/videos](media/videos/README.md)).
 
 | Part | Status |
 |---|---|
@@ -64,7 +64,7 @@ Robot-Line-Follower-Obstacles-Detector/
 ├── src/
 │   ├── README.md                          # what each folder contains
 │   ├── competition/                       # RUNNING on the robot
-│   │   └── Robot_Competition/             # contest firmware v1.0.0 (C3.33), championship
+│   │   └── Robot_Competition/             # contest firmware C3.33 (v1.0.0), 13 tabs
 │   │
 │   ├── archive/                           # earlier contest versions, not flashed any more
 │   │   ├── Robot_Competition_C334/        # C3.34  X-crossing experiment after the final
@@ -243,7 +243,7 @@ Every command, its current value and when to change it: [docs/tuning/README.md](
 
 ## Version History
 
-The robot runs `src/competition/Robot_Competition` (release v1.0.0, firmware C3.33). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
+The robot ran `src/competition/Robot_Competition` in the final (release v1.0.0, firmware C3.33); the sketch has since been split into tabs without changing its behavior (CHANGELOG, Unreleased). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Folder | Summary |
 |---|---|---|

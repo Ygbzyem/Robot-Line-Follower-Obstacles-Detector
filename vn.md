@@ -24,7 +24,7 @@ Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cu�
 
 ## Kết quả
 
-Xe giành giải nhất vòng chung kết F-Maze-Solving của F-Chip (tháng 12/2026) với thời gian hoàn thành **56 s**, chạy bản phát hành **v1.0.0**: firmware C3.33 và cấu hình motor 500 rpm lưu trong `USER_CFG` của sketch. Video lượt chạy sẽ được gắn link trong [media/videos](media/videos/vn.md).
+Xe giành giải nhất vòng chung kết F-Maze-Solving của F-Chip (tháng 12/2026) với thời gian hoàn thành **56 s**, chạy bản phát hành **v1.0.0**: firmware C3.33 và cấu hình motor 500 rpm lưu trong `USER_CFG` của sketch. Video lượt chạy: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (xem thêm [media/videos](media/videos/vn.md)).
 
 | Phần | Trạng thái |
 |---|---|
@@ -64,7 +64,7 @@ Robot-Line-Follower-Obstacles-Detector/
 ├── src/
 │   ├── README.md                          # giải thích từng thư mục
 │   ├── competition/                       # code ĐANG CHẠY trên xe
-│   │   └── Robot_Competition/             # firmware thi đấu v1.0.0 (C3.33), bản vô địch
+│   │   └── Robot_Competition/             # firmware thi đấu C3.33 (v1.0.0), 13 tab
 │   │
 │   ├── archive/                           # các bản thi đấu cũ, không nạp nữa
 │   │   ├── Robot_Competition_C334/        # C3.34  bản thử giao cắt chữ X sau chung kết
@@ -245,7 +245,7 @@ Giải thích từng lệnh, giá trị hiện tại và khi nào nên chỉnh: 
 
 ## Lịch sử phiên bản
 
-Xe chạy `src/competition/Robot_Competition` (bản phát hành v1.0.0, firmware C3.33). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
+Xe đã chạy `src/competition/Robot_Competition` ở chung kết (bản phát hành v1.0.0, firmware C3.33); sau đó sketch được chia thành nhiều tab mà không đổi hành vi (CHANGELOG, mục Unreleased). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
 
 | Phiên bản | Thư mục | Tóm tắt |
 |---|---|---|
