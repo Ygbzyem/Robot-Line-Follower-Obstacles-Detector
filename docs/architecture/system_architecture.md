@@ -23,7 +23,25 @@ Wi-Fi is turned off while running because it blocks ADC2, which reads four of th
 
 ## Firmware structure
 
-The contest firmware is one sketch (`src/competition/Robot_Competition/Robot_Competition.ino`) running in a single Arduino `loop()` with encoder interrupts; it creates no extra FreeRTOS tasks.
+The contest firmware is one sketch (`src/competition/Robot_Competition/`) split into tabs, running in a single Arduino `loop()` with encoder interrupts; it creates no extra FreeRTOS tasks.
+
+| Tab | Content |
+|---|---|
+| `Robot_Competition.ino` | Includes, shared types, `USER_CFG`, constants, pin map, `setup()` / `loop()` |
+| `a_config.ino` | Parameters stored in NVS: layout, defaults, load, save |
+| `b_hardware.ino` | Encoders, motors and wheel speed PI, MPU6050, VL53L0X, buzzer, buttons, 3 ms `update()` |
+| `c_sensor.ino` | Line sensor: normalization, lag compensation, line position, junctions |
+| `d_motion.ino` | Event log, trace, gyro-assisted turns and straight moves, line search |
+| `e_avoid.ino` | Obstacle avoidance and line re-catch |
+| `f_calibration.ino` | Line sensor calibration |
+| `g_map.ino` | DEMO / FAST track map |
+| `h_run.ino` | Contest run: line following, corners, clusters, start and finish |
+| `i_serial.ino` | Wheel speed measurement, Serial commands, parameter export |
+| `j_ui.ino` | OLED pages |
+| `k_web.ino` | Wi-Fi access point and web page |
+| `l_app.ino` | Button and screen loop, `robotSetup()` and `robotLoop()` |
+
+The Arduino IDE and PlatformIO merge the tabs into one file before compiling: the main file first, the others in alphabetical order. The letter prefixes keep the order the declarations need, so do not rename them. `setup()` and `loop()` stay in the main file and call `robotSetup()` / `robotLoop()` at the end of the merge.
 
 ```
 setup()                     pins, PWM 20 kHz / 10-bit, I2C 400 kHz, NVS config, MPU6050, VL53L0X, OLED, encoder ISRs
