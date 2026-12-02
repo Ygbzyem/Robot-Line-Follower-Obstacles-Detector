@@ -40,13 +40,15 @@ Dự án đã đóng. Báo cáo đầy đủ của dự án (thiết kế, thu�
 ## Cấu trúc repo
 
 ```
-line-follower-robot/
+Robot-Line-Follower-Obstacles-Detector/
 ├── README.md                              # tiếng Anh
 ├── vn.md                                  # tiếng Việt
 ├── LICENSE
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
+├── CITATION.cff                           # thông tin trích dẫn (nút "Cite this repository" của GitHub)
 ├── .gitignore
+├── .gitattributes                         # kết thúc dòng LF, file nhị phân
 ├── .editorconfig
 ├── platformio.ini                         # mặc định build src/competition
 │
@@ -96,9 +98,13 @@ line-follower-robot/
 │   │   ├── components.md                  # linh kiện, giá, nơi mua
 │   │   └── pinout.md
 │   ├── testing/
-│   │   └── test_plan.md                   # thứ tự kiểm tra và tiêu chí đạt
+│   │   ├── test_plan.md                   # thứ tự kiểm tra và tiêu chí đạt
+│   │   └── results.md                     # các giá trị đo trên xe
 │   └── tuning/
 │       └── README.md                      # từng lệnh chỉnh thông số, giá trị và khi nào chỉnh
+│
+├── test/
+│   └── sim/                               # bộ mô phỏng firmware-in-the-loop và benchmark (không bắt buộc)
 │
 ├── hardware/
 │   └── schematics/
@@ -217,11 +223,17 @@ PLATFORMIO_SRC_DIR=src/tests/hardware/Test_LineSensor pio run -t upload
 
 Trên PowerShell: `$env:PLATFORMIO_SRC_DIR="src/tests/hardware/Test_LineSensor"; pio run -t upload`, sau đó `Remove-Item Env:PLATFORMIO_SRC_DIR`.
 
+Các giá trị đo được (số xung encoder, tốc độ bánh, độ trễ cảm biến) nằm trong [docs/testing/results.md](docs/testing/results.md) (tài liệu tiếng Anh).
+
+### Bộ mô phỏng (không bắt buộc)
+
+[test/sim](test/sim/vn.md) biên dịch nguyên vẹn sketch thi đấu trên máy tính và chạy nó trên các sa bàn mô phỏng (cụm ô vuông, lục giác, vòng tròn, giao cắt, gạch). Không cần bộ mô phỏng để build hay nạp code cho xe, và CI không chạy nó.
+
 ## Chỉnh thông số
 
 - **OLED + nút**: MODE = sang trang, SET = thao tác của trang, START = chạy, nút bất kỳ = dừng.
 - **Serial 115200 (Newline)**: `kp 14`, `kd 0.35`, `sp 40`, `vmax 60`, `obs 130`; nhiều lệnh một lúc: `kp 12;kd 0.4;sp 70`. Lệnh `export` in toàn bộ thông số thành một dòng, dán lại dòng đó là nạp lại được.
-- **Trang Wi-Fi**: khi đứng yên xe phát Wi-Fi `LINE-ROBOT`; vào `192.168.4.1` để xem kết quả, nhật ký sự kiện, sửa thông số và tải `log.txt`.
+- **Trang Wi-Fi**: khi đứng yên xe phát Wi-Fi `LINE-ROBOT`; vào `192.168.4.1` để xem kết quả, nhật ký sự kiện, sửa thông số và tải `log.txt`. Mật khẩu Wi-Fi đã công khai trong repo này, nên đặt `wifi 0` trước khi thi.
 
 Firmware vẫn nhận tên lệnh của các bản trước, nên dòng thông số xuất từ bản cũ vẫn nạp được.
 
@@ -261,4 +273,4 @@ Thiết kế vi mạch bán dẫn, Đại học FPT:
 
 ## Giấy phép
 
-[MIT](LICENSE) © 2026 Phạm Minh Tùng
+[MIT](LICENSE) © 2026 Võ Châu Tuấn, Phạm Minh Tùng, Nguyễn Viết Hùng, Trần Tuấn Lâm

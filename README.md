@@ -40,13 +40,15 @@ The project is closed. The full project report (design, algorithms, simulation r
 ## Repository Structure
 
 ```
-line-follower-robot/
+Robot-Line-Follower-Obstacles-Detector/
 ├── README.md                              # English
 ├── vn.md                                  # Vietnamese
 ├── LICENSE
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
+├── CITATION.cff                           # citation metadata (GitHub "Cite this repository")
 ├── .gitignore
+├── .gitattributes                         # LF line endings, binary files
 ├── .editorconfig
 ├── platformio.ini                         # builds src/competition by default
 │
@@ -96,9 +98,13 @@ line-follower-robot/
 │   │   ├── components.md                  # parts, prices, shops
 │   │   └── pinout.md
 │   ├── testing/
-│   │   └── test_plan.md                   # bring-up order and pass criteria
+│   │   ├── test_plan.md                   # bring-up order and pass criteria
+│   │   └── results.md                     # values measured on the robot
 │   └── tuning/
 │       └── README.md                      # every tuning command, its value and when to change it
+│
+├── test/
+│   └── sim/                               # firmware-in-the-loop simulator and benchmarks (optional)
 │
 ├── hardware/
 │   └── schematics/
@@ -215,11 +221,17 @@ PLATFORMIO_SRC_DIR=src/tests/hardware/Test_LineSensor pio run -t upload
 
 On PowerShell: `$env:PLATFORMIO_SRC_DIR="src/tests/hardware/Test_LineSensor"; pio run -t upload`, then `Remove-Item Env:PLATFORMIO_SRC_DIR`.
 
+Measured values (encoder counts, wheel speed, sensor lag) are in [docs/testing/results.md](docs/testing/results.md).
+
+### Simulator (optional)
+
+[test/sim](test/sim/README.md) compiles the unmodified contest sketch on a PC and runs it on simulated tracks (square, hexagon and circle clusters, crossings, bricks). It is not needed to build or flash the robot and is not run by CI.
+
 ## Tuning
 
 - **OLED + buttons**: MODE = next page, SET = page action, START = run, any button = stop.
 - **Serial 115200 (Newline)**: `kp 14`, `kd 0.35`, `sp 40`, `vmax 60`, `obs 130`; several at once: `kp 12;kd 0.4;sp 70`. `export` prints every parameter in one line that can be pasted back.
-- **Wi-Fi page**: when idle the robot opens the access point `LINE-ROBOT`; browse to `192.168.4.1` for results, event log, parameter editing and `log.txt`.
+- **Wi-Fi page**: when idle the robot opens the access point `LINE-ROBOT`; browse to `192.168.4.1` for results, event log, parameter editing and `log.txt`. The access point password is public in this repository, so set `wifi 0` before a race.
 
 Command names of earlier builds are still accepted, so exported parameter lines from those builds load unchanged.
 
@@ -259,4 +271,4 @@ Semiconductor IC Design, FPT University:
 
 ## License
 
-[MIT](LICENSE) © 2026 Phạm Minh Tùng
+[MIT](LICENSE) © 2026 Võ Châu Tuấn, Phạm Minh Tùng, Nguyễn Viết Hùng, Trần Tuấn Lâm
