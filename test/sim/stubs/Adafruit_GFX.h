@@ -1,0 +1,3 @@
+#pragma once
+#include "Arduino.h"
+struct GFXcanvas1 { GFXcanvas1(int,int){} template<class...A> void setTextColor(A...){} template<class...A> void fillRect(A...){} template<class...A> void fillScreen(A...){} template<class...A> void fillRoundRect(A...){} template<class...A> void drawRoundRect(A...){} template<class...A> void drawRect(A...){} template<class...A> void drawFastHLine(A...){} template<class...A> void drawFastVLine(A...){} template<class...A> void setTextSize(A...){} template<class...A> void setCursor(A...){} template<class T> void print(T){} uint8_t* getBuffer(){static uint8_t b[1024];return b;} template<class...A> void fillTriangle(A...){} template<class...A> void drawPixel(A...){} template<class...A> void drawLine(A...){} };

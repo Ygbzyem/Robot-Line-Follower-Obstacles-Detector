@@ -1,0 +1,3 @@
+#pragma once
+#include "Wire.h"
+struct Adafruit_VL53L0X { enum VL53L0X_Sense_config_t { VL53L0X_SENSE_DEFAULT, VL53L0X_SENSE_LONG_RANGE, VL53L0X_SENSE_HIGH_SPEED, VL53L0X_SENSE_HIGH_ACCURACY }; bool begin(uint8_t=0x29,bool=false,TwoWire* =nullptr,VL53L0X_Sense_config_t=VL53L0X_SENSE_DEFAULT){return true;} bool startRangeContinuous(uint16_t=50){return true;} bool setMeasurementTimingBudgetMicroSeconds(uint32_t){return true;} uint8_t readRangeStatus(){return 0;} uint16_t readRangeResult(){ extern uint16_t sim_vl(); return sim_vl(); } bool isRangeComplete(){return true;} bool configSensor(VL53L0X_Sense_config_t){return true;} };
