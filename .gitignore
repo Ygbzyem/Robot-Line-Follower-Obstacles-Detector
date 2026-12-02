@@ -21,3 +21,7 @@ log*.txt
 *-backups/
 *.lck
 fp-info-cache
+
+# Local working files (firmware drafts and pictures received during development)
+Claude outputs/
+recordings/
