@@ -1,235 +1,12 @@
 /*
-  LINE ROBOT - CONTEST FIRMWARE (official contest track)                   version C3 (from C2)
-  --------------------------------------------------------------------------------
-  RELEASE v1.0.0 (02/12/2026) - CHAMPIONSHIP FIRMWARE, F-Maze-Solving contest (1st place).
-                    Code = C3.33 unchanged. USER_CFG = the parameters used in the final: N20 500 rpm motors (gearbox 29.4:1, cpr 816.9,
-                    vfull 1157.63), photoresistor 8-channel bar (lag 8), stop-and-turn obstacle avoidance (avmode 2, obs 280).
-                    After flashing: 'reset' loads USER_CFG, then 'cal' on the track.
-  VERSION C3.33 (02/12): official track log - after line losses the robot turned the WRONG WAY, spun 190-230 deg and grabbed the old line
-                    backward ('D' turn 180). Cause: the corner lock (cornerSide) never cleared - it needed 2 black channels centered, but at 12 mm
-                    spacing the real line often blackens ONE -> the next corner on the other side was ignored ('h') and the stale side was used.
-                    Fix: unlock with 1 channel; the lock also expires 200 mm after the corner; dashed-line glide accepts a 1-channel line.
-                    Simulation (real sensor model, line 16 / 20 mm): square 536/540 (was 536), line 90/90, hexagon 279/300 (was 275),
-                    circle exit 76/90 (was 72).
-  VERSION C3.32 (28/11): the CIRCLES summary line now goes into the web log (right under RESULT), not only to the USB Serial.
-  VERSION C3.31 (28/11): CIRCLE CLUSTER rebuilt from the REAL sensor data (C3.30 2 mm capture; sensor spacing ~12 mm = D1-D8 edges 88 mm,
-                    line 16 mm at home / 20 mm at the contest). The simulator now uses that sensor model and reproduces the real failure
-                    (C3.30 logic: 18/96 circle runs ok, robot loops like the real log).
-                    ENTRY: a SEPARATE trace appears at D8 / D1 (white gap to the line), slides in and merges with the line within 90 mm, and
-                    stays beside the line for 16 mm (a T branch crossed at an angle is gone after <= 10 mm), while driving straight.
-                    ARC FOLLOWING: line candidates come from the raw channels (a 1-channel line is real at 12 mm spacing; readLine() dropped it
-                    as noise and the robot jumped to a crossing arc); world line rebuilt with 12 mm per channel (CX_PITCH).
-                    Simulation, real sensor model, line 16 and 20 mm, R 96-130 mm, touching / overlapping / mirrored, 6 variants: 94/96 on the
-                    S-path (2 runs dip 23 mm at the last touching point but stay on it); 1/816 false entries (that run still finishes);
-                    square / hexagon / pulse / circle-exit / avoid benches unchanged. CAPTURE 2mm log kept.
-  VERSION C3.30 (28/11): DIAGNOSTIC for the circle cluster (real log 28/11: C3.29 never entered arc mode - the real line covers ~1 channel,
-                    the joining arcs only widened the trace and never made a 'junction'). Adds "CAPTURE 2mm" to the log: 8 analog channels + heading
-                    every 2 mm from 20 cm before the first wide trace to 80 cm after. Driving logic = C3.29.
-  VERSION C3.29 (28/11): CIRCLE CLUSTER = FOLLOW THE ARCS (user rule: stay on the line, no driving straight across).
-                    ENTRY: driving straight, one-sided split, and the joining arc SLID in from the outer channel >= 10 mm (CX_SLIDE; corners / T /
-                    square cluster 0-6 mm) - also works on a fast approach where the 2 traces blur into one.
-                    The robot follows the S-path along the arcs: top of a bottom circle -> bottom of a top circle -> ... -> exit line. Followed line
-                    is rebuilt in world coordinates (odometry + bar position); its heading at the bar decides the side: right of hRef -> keep the LEFT
-                    edge, left of hRef -> keep the RIGHT edge (hysteresis 8 deg, no flip back within 30 mm). The followed line is tracked by
-                    continuity; only where it FORKS (touching point) the chosen side is taken. Exit: straight line on hRef for 50 mm. Speed CX_V 34 %.
-                    Simulation (R 96-130 mm, touching / overlapping, mirrored, slow and fast approach, 10 noise variants): 140/140, sensor bar always
-                    within 12 mm of the line (C3.26: 16-34 mm off, C3.28: up to 52 mm); 0/408 false entries on square / hexagon / pulse / zigzag /
-                    curve tracks; other benches unchanged.
-  VERSION C3.28 (28/11): circle cluster from the 28/11 C3.27 log (confirmation came 160 mm late, after the corner logic had swung the robot
-                    +-20 deg; the straight run then left the cluster and drove 300 mm over white): enter straight-through mode AT the first slow one-sided
-                    split; reference = approach heading hRef and the line point under the SENSOR BAR; exit on one plain line anywhere on the bar after 5.25 R (R measured
-                    from the spacing of the touching points, 110 mm until measured); 120 mm of white = off the cluster -> stop the straight run and search toward the line.
-  VERSION C3.27 (28/11): CIRCLE CLUSTER STRAIGHT THROUGH (log 28/11: 160 s looping; circles R 10-11 cm ~ the 115 mm sensor offset -> the robot
-                    spun on each circle). Entry = while driving straight a junction splits slowly to ONE side, confirmed by the next junction 40-200 mm
-                    later (traces on both sides / full bar). Then: hold the entry heading, keep the lateral offset from the entry line ~0 by odometry,
-                    ignore the arcs, and take the line again when a single clean centered line is seen for 40 mm after 380 mm (exit line); none by
-                    1100 mm -> normal following. Log events 'E' / 'e'. Simulation (R 100/105/110 mm, 7 variants each): 21/21 straight through,
-                    ~1.8 s instead of 2.1-2.4 s; no false trigger on squares, hexagons, pulses, zigzags.
-  VERSION C3.26 (28/11): CIRCLE CLUSTER: square-grid mode ('Q': stop at the junction center and pivot) was latched by mistake at the touching
-                    points of the circles (black covers the bar there too) -> the robot pivoted inside the circles and looped (simulation: every slow /
-                    failed circle run). Now grid mode is only confirmed on a PURE T (no line straight on after it) and is cancelled as soon as the
-                    robot rolls round an arc >= 70 deg (square edges are straight). Simulation: circles 51 -> 52/54 and less time, squares and
-                    hexagons unchanged. USER_CFG = your parameters of 28/11.
-  VERSION C3.25 (28/11): ARC line catch: as soon as the line is under the bar (2 reads instead of 3) the robot FOLLOWS it with PD right away
-                    and, when the line slips off the bar while crossing at an angle, pivots toward the side the line continues on. The merge arc was
-                    dropped for ARC (28/11 log: it ran ~2x wider than planned and lost the line for 1.3 s).
-  VERSION C3.24 (28/11): from the 28/11 C3.22 log (2nd brick: 1300 mm/s at 294 mm -> slid into it, pushed 4 s; line catch took 1.2 s):
-                    (1) ENTRY: roll into the curve only if v <= sqrt(2 x 2500 x (VL - 110)); faster -> hard brake (brev 60 / bms 80) + back up if
-                    too close (v3.8), then the same curve from standstill; (2) the VL53 slow zone (obs + 150 mm) slows to that safe speed instead of a
-                    fixed 35 %; (3) OUT: nose < 70 mm or pushing without moving -> back up 60 mm, turn 20 deg further out (max 3 times);
-                    stuck while parallel -> lane blocked -> other side; (4) LINE CATCH without searching: merge / grab run through the wheel PID
-                    (raw 25-45 % PWM sits on the new gearbox's dead band -> crawled and turned too tight), grab exits after 80 ms; retm 0.
-  VERSION C3.23 (28/11): ARC avoid with a BLOCKED LANE (track edge / wall / object beside the line, 28/11 log: pushed into it for 1.6 s):
-                    the VL53 is now watched while driving out and parallel; an object < 200 mm ahead that is not the brick -> stop, back up behind
-                    the start point and avoid on the OTHER side. Both sides blocked -> stop (avoid failed). On the way back: stop instead of pushing.
-  VERSION C3.22 (28/11): ARC avoid follows 'retm' on the way back: retm 1 = brake on the line, center, turn (backs up if it overshot) like avmode 2;
-                    retm 0 = merge without stopping. Real track: the merge overshot and lost the line.
-  VERSION C3.21 (28/11): ARC avoid from the 28/11 log (brick seen at 240 mm at 1250 mm/s): (1) short reverse brake down to the out speed before
-                    curving (the out curve overshot to 63 deg and used 300 mm); (2) the last 70 mm before the line are driven at 35 deg instead of 65,
-                    so the slow photoresistors stay over the line longer; (3) give up only 0.5 x lat past the line (odometry drifts after a fast curve);
-                    (4) the fallback sweep pivots at 46 % (34 % did not turn the robot: stuck 1.4 s).
-  VERSION C3.20 (28/11): ARC avoid did not catch the line on the way back: it slowed down by the WHEEL AXLE position, but at 65 deg the sensor
-                    bar reaches the line ~100 mm earlier -> it crossed at full return speed and the photoresistors missed it. Now it slows by the SENSOR BAR
-                    position (70 mm before the line) to the old-gearbox catch speed (~440 mm/s); if it still passes the line it turns back toward it.
-  VERSION C3.19 (28/11): ARC (parabola-like) obstacle avoid = avmode 3. Same plan as avmode 2 (out -> parallel -> back), but the robot does NOT
-                    stop when it sees the brick, does NOT pivot to the out angle and does NOT stop at the line: it keeps rolling and steers one smooth
-                    curve with odometry + gyro (out at 'aout', curve onto the offset 'lat', hold it past the brick, back at 'aback', merge into the line).
-                    Brick orientation unknown -> lateral offset 'lat' 215, pass the long side (205) + 'pass'. Brick closer than 0.55 x obs -> old stop + pivot.
-  VERSION C3.18 (25/11): OLED speed buttons stop at the limit (sp 80, vmax 100); before, 73 + 3 x 10 gave vmax 103.
-  VERSION C3.17 (25/11): tuning WITHOUT the USB cable: the web page (WiFi LINE-ROBOT, 192.168.4.1) gets a COMMAND box that sets any parameter
-                    ("vmax 80;alat 4500", name-value pairs only) and shows the full parameter line (same as 'export') to copy from the phone.
-                    'wcal' now measures at 40 % and 80 % (the 25/11 run at 50/80 gave dband 33.4 / vfull 1645: the curve bends below 60 %, so the
-                    feed-forward gave ~30 % too much speed at cluster / inner-wheel speeds). Default dband 25: fits the floor test from 40 to 100 %.
-  VERSION C3.16 (25/11): from the Test_WheelSpeed floor run (40/60/80/100 % -> 330/695/1150/1583 mm/s, no motion below ~28 % PWM):
-                    (1) 'wcal' measures at 50 % AND 80 % and fits a line -> real vfull (the old 50 % x 2 read ~35 % low: 1027-1131 instead of ~1580)
-                    plus the start-up dead band 'dband' (new parameter, %); (2) wheel speed PID feed-forward = dband + pct x (100 - dband) / 100, so the PID
-                    no longer has to pull the dead band itself (faster response in and out of bends); (3) TURN_MIN 26 -> 32 (was below the dead band);
-                    (4) USER_CFG: vfull 1583, dband 28.5 and the C3.11b percentages x 0.731 (= 1158 / 1583) -> same REAL speeds and steering as C3.11b
-                    (vclust 22). Simulation with the dead band (vs C3.15 at vfull 1131): same success rate, ~20-30 % less time.
-  VERSION C3.15 (25/11): from the 25/11 log: (1) hexagon Y detection only when the split is symmetric around the centered line, and extending hexagon
-                    mode no longer blocks square grid mode ('H' fired inside the square cluster -> grid mode off -> random loops); (2) pivots for the
-                    lower-torque gearbox: TURN_MIN 20 -> 26, stall kick after 80 ms (+20%/100 ms); (3) for 600 mm after going round a circle, 'running backward'
-                    needs 120 mm of evidence instead of 60 (2 wrong 'D' turns near the finish); (4) log distance column no longer stops at 32000 mm.
-  VERSION C3.14 (25/11): longer 'wcal' for the new motors: 50% for 1.6 s, speed printed every 100 ms, vfull from the last 0.6 s only
-                    (old 0.8 s / 60% run gave vfull 1027-1067, below the old motors - likely still accelerating). Needs 1.5 m clear ahead.
-  VERSION C3.13 (21/11): = C3.11b + USER_CFG for the NEW MOTORS (gearbox ~20.7:1, both wheels cpr 576.3, ~1.4x faster):
-                    cpr 576.3, vfull 1640 (estimate - run 'wcal'), speed percentages x 0.71 (cspd 38, vclust 25 (simulation: 28 -> square cluster worse), vout/vpar 49, vret 42, vturn 49),
-                    kp 10.2, kd 0.39, sp 80. After flashing: 'reset' (loads USER_CFG) -> 'cal' -> 'wcal' -> 'lag'.
-  VERSION C3.11 (11/11): HEXAGON (honeycomb) CLUSTER COMPENSATED LIKE THE SQUARE CLUSTER: Y-junction (2 branches splitting fast, gap >= 4 channels within 30 mm) -> hexagon
-                    mode (log 'H'): LOCK the main heading = heading when entering the cluster (no drifting along the slanted edges), at every junction pick the branch that brings the robot back to the main
-                    heading, DISABLE the C3.9 circle-exit rule (60-degree corners made the robot think it was curving -> wrong branch -> circled one cell).
-                    Curving continuously > 10 cm inside the cluster -> temporarily re-enable the circle rule. USER_CFG: track 128, aout 58, out 76, par 500.
-  VERSION C3.11b: entering the hexagons RIGHT AFTER A BEND: main heading = robot heading at the first Y-junction (not the old hRef from before the bend), and hexagon
-                    mode still turns on when the robot has just come out of a bend (HEX_GZ 70 -> 400).
-  VERSION C3.10 (10/11): START INSIDE THE BLACK BOX: drive STRAIGHT holding the gyro heading until the sensor bar leaves the box + START_GO (60 mm), only then follow the line
-                    (old: followed the line right inside the black box -> robot kept wobbling). Log 'P'.
-  VERSION C3.9 (10/11): 1. CIRCLE CLUSTER EXIT: while curving (|gzSlow| > CIRC_GZ 40 deg/s, outside square clusters), at junctions take the branch on the
-                       OUTER side of the arc (right bend -> left branch). The old version compared with the cluster entry heading: after turning > 180 deg (3/4 turn) wrap180 flipped the sign
-                       -> picked the INNER side -> circled forever. Circle turn-commit threshold 90 -> 45 deg/s (CIRC_COMMIT).
-                    2. ANTI-STALL WHEN PIVOTING: both wheels still > 150 ms while a turn is commanded -> ramp PWM up to +30% (log: 'D' stuck 7 s).
-                    3. SPINNING - STOPPED only counts rotation when TURNING NEARLY IN PLACE (> 1 deg/mm): rolling around small circles no longer triggers a false stop.
-  VERSION C3.8 (10/11): OBSTACLE AVOID - SEARCH FOR THE LINE IN THE RIGHT DIRECTION: when the line catch fails after avoiding, the robot sweeps toward WHERE THE LINE CONTINUES
-                    (line heading at the corner, on a curve offset another 45 deg toward the curve) instead of by avoid side. Old: avoid left -> sweep RIGHT first
-                    ~100 deg, caught the line in reverse then turned 180 (lost 2-3 s on left bends). Simulation: the re-search step is 0.4-0.9 s faster.
-  VERSION C3.7 (08/11): OBSTACLE ON A BEND (AVOID_ON_CURVE = true): when the obstacle is seen while the robot is curving (heading change > 15 deg in the last 20 cm or
-                    turning > 40 deg/s) -> avoid TOWARD THE BEND (left bend avoid left, right bend avoid right). While driving parallel / returning, if the line appears on
-                    half of the sensor bar on the avoid side (left channels when avoiding left) -> CATCH THE LINE NOW with PD (log 'Y'), no stop-center-turn back to the
-                    old heading (on a bend the old heading is already wrong -> spinning). Obstacle on a straight: avoid by 'side' as before.
-  VERSION C3.6 (08/11): from C3.5 + your FIX-001 (sharp zigzag: release the corner lock once the line is centered for 20 mm, reset the filter after a line search,
-                    when the line is re-caught slow down to cspd). Added 2 fixes for the 3-SQUARE CLUSTER (simulation: 141 -> 146/150 passes, spins 7 -> 3):
-                    - Remembers a 3 m path (was 1 m): when the robot circled a cluster for more than 1 m it forgot the entry line -> drove back out the entry.
-                    - While turning at a cluster corner, if the sensor bar sweeps over a line with the nose close to the main heading (< 50 deg) = exit branch -> accept
-                      right away (before: when the square corner and the exit branch were < 11.5 cm apart the sensor bar had already passed the exit -> spinning).
-  VERSION C3.5 (07/11): 3-SQUARE CLUSTER: - 'vclust' (default 40%): separate speed inside the cluster (cspd 54 before) -> less overshoot from inertia.
-                                   - 'pclust': side chosen at a perpendicular T-junction inside a cluster (0 left, 1 right, 2 = by pref). Set per track:
-                                     whichever side the entry line is offset to (relative to the center of the first square), pick that side (in the driving direction).
-                                     pref is still kept for circles / hexagons.
-                    Plays HAPPY BIRTHDAY at the finish like version B (press any button to stop; disable: FIN_SONG = false).
-  VERSION C3.4 (07/11): REMOVED parabolic avoidance (avmode 3) - keeps FLOWING avoidance avmode 2 (out 260, par 350, aout/aback 65 as before).
-                    Square cluster 'grid' (log 'Q'): perpendicular T on the main heading -> slow down, at every junction take the branch closest to the heading
-                    most, side branch -> bring the wheel axle to the junction center then turn into it. ONLY enabled in SQUARE clusters: Y-junctions (hexagon / honeycomb)
-                    not enabled -> hexagons run smoothly like C3 (C3.3 false-triggered in hexagons -> stalling, jerking). cluster 0 = off.
-  VERSION C3.1 (06/11): 'cluster 1' (default): INSIDE SQUARE CLUSTERS (>= 2 REAL T / 4-way junctions within 50 cm; L corners, square pulses not counted) reuses the v3.8 handling (version B):
-                    KEEP HEADING (jmode 1: drifted left -> turn right to compensate, drifted right -> turn left), follow the branch edge firmly, on line loss go to
-                    apex then turn. Outside clusters it is still like C3 (smooth, no stalling). 'cluster 0' = like C3.
-  VERSION C3 (05/11): - REMOVED 'xv' (reach the apex then turn) -> no more stalling on square pulses. 90-degree corners use the gemini rolling arc as in version C.
-                  - ANTI U-TURN (uturn 1): the robot remembers the PATH just driven (last 1 m). When searching for the line it does NOT accept a line lying on the old path
-                    but facing backward (log 'u'), keeps turning to find the onward branch (log 'w'). While following the line, if it finds itself running BACKWARD on the
-                    old path >= 60 mm -> turn 180 (log 'D'). Applies to square pulses, touching circles, after obstacle avoidance.
-                    Only when it has turned all the way and ONLY the old line remains (dead end) does it turn back. uturn 0 = off.
-                  - The old WRONG-WAY GUARD (heading compare 145 deg) false-triggered on sharp S-bends -> replaced by an old-path check (more accurate).
-                  - TOUCHING CIRCLES: the reference heading (hRef) is not dragged along while the robot rolls around a circle; at the joint, while the robot is
-                    heading off >= 35 deg and rolling backward on the heading-keeping branch side -> turn DECISIVELY onto that branch (up to 450 ms) -> no more circling.
-                  - Unchanged: gemini line-follow controller, avscan 0 (avoid only follows the line when returning), jnmode 1. Your parameters are kept.
-  VERSION C2 (05/11): - xv 1: 90-degree corner WITH A CLEAR SIGN -> reach the apex then turn (v3.8 way) -> no more spinning on square pulses.
-                    Curves / S-bends / arcs (no corner sign) still use the high-speed rolling arc. Back to version C: xv 0.
-                  - avscan 0: while avoiding, follow the line ONLY when RETURNING and only accept a line after >= 40% of the lateral offset (no false catch of the border line).
-                    avscan 1: reads the line also while going out / parallel, like C.
-                  - jnmode 1: within 60 cm of a junction / cluster -> v3.8-style line following (correct branch turns: touching circles, squares,
-                    hexagons). Straights / bends / S-curves still use the gemini controller. jnmode 0: gemini always, like C.
-  VERSION C (04/11): KEEPS the whole LINE FOLLOWING algorithm of gemini_V3 (line follow, corners, arcs, wrong-way guard).
-    Only the OBSTACLE AVOID / LINE RE-CATCH part goes back to the verified (simulated) v3.8 logic:
-    - REMOVED the 'target line filter' (only accepted a line within +-55 mm of the old line): coordinate error after 2 turns + a line changing direction
-      (obstacle between 2 bends) made the robot SKIP the very line it had to catch -> line never caught.
-    - REMOVED the 1.3x speed boost while avoiding (AV_SPEED_BOOST): crossed the line too fast for the photoresistor bar to confirm. For faster avoidance: raise vout/vpar.
-    - Recovery: crossed the line -> drive onto it then turn away from the obstacle ('W'), following backward -> turn 180 ('D'),
-      returning to a line that changed direction -> keep turning the same way, sweep toward where the line continues, too close to the brick -> back up ('B').
-  2 cm line on white + junctions (square clusters, hexagon clusters) + 90-degree corners/zigzags + OBSTACLE AVOIDANCE 10x15 cm.
-  v3.8 AVOID: - brick seen -> HARD BRAKE, too close (< obs x 0.75) then BACK UP to a safe distance before turning out (log 'B')
-          - VL53 LONG RANGE mode -> sees the brick earlier at high speed
-          - returning to a line that changed direction (between 2 bends): keep turning the SAME way to find it, no reverse sweep (~3 s faster)
-  v3.7 OBSTACLE BETWEEN 2 BENDS: the parallel segment CROSSES the line -> bring the wheel axle onto the line then turn toward the
-    direction the track continues (log 'W'). Line re-caught while running BACKWARD toward the obstacle -> turn 180 deg (log 'D').
-  v3.6 SMOOTH CORNERING (idea from Tung's code, keeps the 90-DEGREE CORNER / square cluster handling of v3.5):
-    - large line error -> strong braking (brake 0.85) + stronger kp (kpb 1.25)
-    - line touches the edge without a junction -> PIVOT (inner wheel reverses) -> S-bends / zigzags lose the line less (piv 2.5)
-    Old way: brake 0.45;kpb 1;piv 0
-  v3.5 FLOWING AVOID (avmode 2): pivot out once in place, then STEER continuously into the parallel and return segments, with
-    no more stop-and-turn -> avoids ~0.8-1 s faster (simulation 3.2 s -> 2.4 s). avmode 1 = as before. Straight segments while avoiding accelerate twice as fast.
-  v3.4.1: - New curve handling ('curve 1', log 'q') OFF BY DEFAULT (curve 0) because it made the robot circle in hexagons.
-            Enable only for testing - only matters when diving FAST from a long straight into a bend.
-          - Added the 'VL53 last run' log line: nearest object the VL53 saw -> shows why it did not avoid.
-  v3.3 KEEP PARAMETERS: type 'export' -> prints 1 line with ALL parameters. Paste that line back into the Serial Monitor = everything reloaded.
-    Paste into USER_CFG (YOUR PARAMETERS section below) = the new code takes your parameters as defaults right away.
-    Several commands at once: kp 12;kd 0.4;sp 70  (separated by ;)
-  v3.2 SMOOTH RUN (simulation: 7-20% faster, wobble around the line ~20% lower, clusters 52/52):
-    - PER-WHEEL SPEED PID (encoder): both wheels turn at the commanded speed even with a weak wheel / sagging battery. Measure once:
-        command 'wcal' OR press SET on the INFO page (page 8) -> the robot drives straight ~2 m (50 % then 80 %), saves 'vfull' and 'dband'.
-        Not measured -> the robot runs exactly like v3.1. Off: wpid 0.  Gains: wkp 1.5, wki 6.
-    - SENSOR LAG COMPENSATION (slow photoresistor bar): 'lag' = latency (ms) measured with Test_LineSensor (START -> res). Default 15.
-        Fast sensor (QTR/TCRT): lag 5. Off: lag 0.
-    - alat (mm/s2, default 0 = off): sharp curves slow down automatically.
-  v3.0 RUN MODES (READY page, SET button to change; or command 'mode 0/1/2', or the web page):
-    NORMAL : as before.
-    DEMO   : drive safely once, at the FINISH -> SAVE THE MAP (track shape every 25 mm + the ACTUAL turn side at each line loss).
-    FAST   : by the map: straights at 'vfast', slow down BEFORE corners by 'mpre' mm, on line loss turn IMMEDIATELY to the right side.
-             Still follows the line / avoids real obstacles -> works even if the track differs slightly; map wrong 2 times -> back to NORMAL.
-    Commands: map (view the map) | mapclr (clear) | vfast 100 | mpre 250.  The map is kept after power-off.
-  PINS (pin map v5):
-    TB6612 : PWMA 38, AIN2 39, AIN1 40 (LEFT) | BIN1 41, BIN2 42, PWMB 2 (RIGHT)
-    Encoder: LEFT A21 B47 | RIGHT A48 B1        QTR-8RA: D1..D8 -> 14,13,12,11,10,7,6,5 (D1 = LEFT)
-    I2C    : SDA 8, SCL 9, 400 kHz (MPU6050 + VL53L0X + OLED SSD1306 0.96" 0x3C)   Buttons: START 18 | SET 17 | MODE 16
-    Buzzer 15 | Battery sense: GPIO 4 (divider ratio 4.33, as in the Antigravity code that measured correctly)
-  Libraries: Adafruit_VL53L0X + Adafruit GFX (same as the code you are using). The OLED is driven directly, sending
-  16-byte packets at a time -> the screen updates in REAL TIME even while running without slowing the line loop.
-  BUTTONS + OLED SCREEN (8 pages):
-        MODE  = next page
-        SET   = action of the current page (raise speed / calibrate / swap avoid side ...)
-        START = RUN from any page (keep the robot still ~1 s for the gyro, then it runs). Press any button = STOP.
-    Pages: 1 READY | 2 CORNER SPEED | 3 STRAIGHT SPEED | 4 SENSOR (live view of 8 channels + VL53 + angle)
-           5 CALIBRATE | 6 OBSTACLE AVOID | 7 RUN RESULT | 8 INFO
-    While RUNNING: the screen shows time, distance, speed, battery, state (updated 4 times/s).
-  HOW THE ROBOT HANDLES THE TRACK:
-    - Normal line: PD on the centroid of 8 channels; steady straight -> accelerate to vmax.
-    - WIDE black (>= 4 channels) or 2 BRANCHES: FOLLOW THE LEFT EDGE (left-hand rule) -> T turns left,
-      Y takes the left branch, right branch + straight goes straight.
-      v2.9 'jmode 1' (KEEP HEADING, default): inside square / hexagon CLUSTERS, if the robot is LEFT of the previous straight by > 20 deg
-      before, then at the next junction follow RIGHT (and vice versa) -> alternating left-right turns, passing THROUGH the cluster. (Always following left in a hexagon
-      hexagon = circles one cell forever -> 'SPINNING'.) 'jmode 0' = always follow the 'pref' side as before.
-    - v2.9 STUCK CHANNEL: one channel reports black ALONE (both neighbors white) > 40% of the time -> auto-ignore that channel (log 'STUCK CH').
-      Manual disable: command 'mask' (D1 = 1, D2 = 2, ... D8 = 128).
-    - 90-degree corner / zigzag to the RIGHT: robot overshoots, loses the line -> drives SENS_AX further (wheel axle at the corner) -> turns right.
-    - Obstacle = BRICK 205x95x95 (VL53 < obs). 2 MODES (web: 'Avoid mode'):
-      MANUAL (default): turn 'aout' -> diagonal 'out' mm -> turn parallel -> drive 'par' mm -> turn 'aback' -> back to the line.
-      RETURN TO LINE (v2.8): while turning or returning diagonally, if the sensor bar touches the line -> NO stop: keep driving until the line is centered,
-      enters an arc R = sens*cot(angle/2) -> the wheel axle lands on the line just as the robot becomes parallel -
-> PD line following right away.
-      AUTO: DIAGONAL AVOID MEASURING THE SIZE: turns out (at least 'aout' 45) while using the VL53 to measure the obstacle edge ->
-      computes the obstacle width -> picks the out angle (45..90) so the nose corner does not hit the obstacle corner, picks the lateral offset (>= 'lat')
-      and the parallel distance (brick ACROSS -> 95 along the line, brick ALONG -> 205; the wheel axle passes the back of the brick by another 'pass' mm) -> diagonal 'aback' (45) back to the line -> line centered on the sensor bar
-      -> drive another 'sens' (wheel axle onto the line) -> turn back to the old heading. Turn angle limited each time. At most 'nobs' obstacles (0 = unlimited).
-    - FINISH: >= 7 channels black continuously over 'finlen' mm (black box) AND driven > 'fin' mm.
-  SERIAL 115200 (Newline) - every numeric command is SAVED AUTOMATICALLY:
-    kp 14 | kd 0.35 | sp 40 (corner entry speed) | vmax 60 (straight speed) | cal | go | raw | flip | info
-    obs 130 (mm VL53) | lat 180 | pass 380 | sens 60 (mm from the sensor bar to the wheel axle - MEASURE WITH A RULER)
-    fin 1500 (minimum mm before accepting the finish) | nobs 2 | side 0/1 (avoid left/right) | pref 0/1 (follow left/right edge)
-    cpr 1400 | cprcnt (measure cpr by hand, 10 turns) | wheel 43 | track 100 | vcal 8.05 | btn | scan | reset
-  READ THE LOG WITHOUT USB (WiFi): the robot opens WiFi "LINE-ROBOT" password 12345678 when STOPPED
-    (off while running / calibrating / on the sensor page because WiFi uses ADC2 shared with 4 line channels). Connect a phone,
-    open a browser at 192.168.4.1 -> view results, event log, 50 ms trace, edit parameters, download log.txt to share.
-    OLED page 9 = WIFI (SET on/off).
-  FIRST TIME: cal (SET) -> raw to view the 8 channels -> run with sp 30 vmax 30 -> raise gradually. After each run the robot prints an EVENT LOG
-  events with distance (mm) -> used to tune fin, sens, obs.
+  LINE ROBOT - CONTEST FIRMWARE                                  release v1.0.0 (build C3.33)
+  ------------------------------------------------------------------------------------------
+  Championship firmware of the F-Chip F-Maze-Solving final (December 2026, 1st place, 56 s).
+  ESP32-S3 (Arduino-ESP32 3.0.7), 8-channel photoresistor line sensor, 2 x N20 500 rpm encoder motors on a TB6612FNG,
+  MPU6050 gyro, VL53L0X distance sensor, SSD1306 OLED, 3 buttons, buzzer, 2S Li-ion pack.
+
+  Version history: CHANGELOG.md | tuning commands: docs/tuning/README.md | pin map: docs/hardware/pinout.md
+  Firmware structure: docs/architecture/system_architecture.md
 */
 #include <Arduino.h>
 #include <Wire.h>
@@ -243,11 +20,11 @@
 // Types are declared at the TOP of the file: the Arduino IDE generates function prototypes above, if the struct is below it reports 'does not name a type'
 struct Ev { float d; float t; char c; float h; uint8_t nb; };
 struct Tr { uint16_t t; int32_t d; int8_t p; uint8_t v; char ph; uint8_t nb; uint16_t vl; int16_t h; uint8_t m; };
-// ================= YOUR PARAMETERS =================
-// Loaded automatically when: the code is flashed for the first time (no parameters yet), or after 'reset'. New code still KEEPS the parameters stored in the robot.
-// UPDATE: type 'export' in the Serial Monitor -> copy the whole line -> paste between the 2 double quotes below (replace the old line).
+// ================= TUNED PARAMETERS (USER_CFG) =================
+// Loaded on the first flash (no parameters stored yet) or after 'reset'; parameters already stored in NVS are kept.
+// To update: run 'export' (Serial or web page), copy the whole line and paste it between the double quotes below.
 const char* USER_CFG = "kp 14.5;kd 0.55;sp 80;vmax 100;cspd 54;vfast 100;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 816.9;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 1;obs 280;lat 165;pass 80;nobs 0;side 0;avmode 2;aout 58;aback 65;out 76;par 500;vout 70;vpar 70;vret 60;vturn 70;retm 1;brev 35;bms 50;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1157.63;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 40;pclust 2;dband 0";   // CHAMPIONSHIP SETUP (02/12): 500 rpm N20 gearbox 29.4:1, stop-and-turn avoidance (avmode 2)
-// ================= EDIT HERE =================
+// ================= HARDWARE AND ALGORITHM CONSTANTS =================
 bool REV_L = true;     // LEFT motor reversed (confirmed)
 bool REV_R = false;
 const float PIVOT_PCT = 34;     // line search / corner turn speed
@@ -338,91 +115,6 @@ const int PWM_FREQ = 20000, PWM_BITS = 10, PWM_MAX = 1023;
   #define PWM_OUT(pin, ch, d) ledcWrite(ch, d)
 #endif
 // ---------- parameters stored in NVS ----------
-struct CfgV21 {   // version v1.3 .. v2.1 (to migrate parameters)
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-};
-struct CfgV22 {   // version v2.2 (to migrate parameters)
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // speed while avoiding (%)
-};
-struct CfgV24 {   // version v2.3-v2.4
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-};
-struct CfgV27 {   // version v2.5-v2.7
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-};
-struct CfgV28 {   // version v2.8
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-};
 struct Cfg {
   uint32_t magic;
   uint16_t lmin[8], lmax[8];
@@ -433,7 +125,7 @@ struct Cfg {
   float obs, lat, pass, sensAx, finMin;
   float vcal;
   float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
+  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (fixed distances out / par)
   float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
   float avSpd;             // (v2.2) avoid speeds - kept for compatibility
   // v2.8: per-segment avoid speeds + BRAKING
@@ -467,279 +159,7 @@ struct Cfg {
   uint8_t vCluster;        // C3.5: speed (%) inside a SQUARE CLUSTER (grid). Slower means less overshoot from inertia
   uint8_t pCluster;        // C3.5: side chosen at a perpendicular T inside a SQUARE CLUSTER: 0 left, 1 right, 2 = by pref
 };
-struct CfgC31 {   // version C3.1 - C3.4 (before 07/11)
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-  float finGo;         // v2.9.6: sensor bar touches the FINISH BOX edge -> drive this many mm further then stop (so the robot sits in the MIDDLE of the box)
-  float mFast, mPre;   // v3.0 FAST RUN by map: straight speed (%), look-ahead distance to slow down (mm)
-  // v3.2 SMOOTH RUN
-  float sdly;          // sensor latency (ms): per-channel lag compensation (command 'lag'). 0 = off
-  uint8_t wpid;        // 1 = per-wheel SPEED PID (encoder) | 0 = direct PWM like v3.1
-  float vfull;         // wheel speed at 100% PWM (mm/s) - measured with command 'wcal'. 0 = not measured -> PID turns itself off
-  float wkp, wki;      // wheel speed PID gains
-  float alat;          // lateral acceleration limit when entering bends (mm/s2): the sharper the bend the slower. 0 = off
-  uint8_t curveOld;    // v3.4: 0 = curve/S-bend line loss -> brake + turn NOW (new) | 1 = like a 90-degree corner (old)
-  // v3.6 SMOOTH CORNERING (learned from Tung's code): the larger the line error the SLOWER + STRONGER steering, near the edge PIVOT so the line is not lost
-  float brakeK;          // brake by error: 0.45 (old) .. 0.85 (new): at 2.5 channels error -> (1 - hamK) of the speed remains
-  float kpBoost;       // error >= 1.8 channels: kp x kpBoost (1.0 = old, 1.25 = new)
-  float pivE;          // line touches the edge (|error| >= pivE) and it is NOT a junction -> pivot with the inner wheel reversing. 0 = off
-  uint8_t cornerMode;  // C3: command 'uturn': 1 = ANTI U-TURN (remember the driven path) | 0 = off. (C2 used this slot for 'xv' - removed)
-  uint8_t avScan;      // C2: 1 = read the line also while GOING OUT / PARALLEL | 0 = only when RETURNING (narrow track, no false catch of the border line)
-  uint8_t jnMode;      // C2: 1 = within 60 cm of a JUNCTION / CLUSTER: v3.8-style following (correct branch turns: touching circles, squares) | 0 = gemini always
-  uint8_t clusterMode;     // C3.1: 1 = inside a SQUARE CLUSTER / consecutive junctions: OLD v3.8 handling (keep heading compensating left/right + reach the apex then turn) | 0 = as C3
-};
-struct CfgC2 {   // version C2 / C3 (before 06/11)
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-  float finGo;         // v2.9.6: sensor bar touches the FINISH BOX edge -> drive this many mm further then stop (so the robot sits in the MIDDLE of the box)
-  float mFast, mPre;   // v3.0 FAST RUN by map: straight speed (%), look-ahead distance to slow down (mm)
-  // v3.2 SMOOTH RUN
-  float sdly;          // sensor latency (ms): per-channel lag compensation (command 'lag'). 0 = off
-  uint8_t wpid;        // 1 = per-wheel SPEED PID (encoder) | 0 = direct PWM like v3.1
-  float vfull;         // wheel speed at 100% PWM (mm/s) - measured with command 'wcal'. 0 = not measured -> PID turns itself off
-  float wkp, wki;      // wheel speed PID gains
-  float alat;          // lateral acceleration limit when entering bends (mm/s2): the sharper the bend the slower. 0 = off
-  uint8_t curveOld;    // v3.4: 0 = curve/S-bend line loss -> brake + turn NOW (new) | 1 = like a 90-degree corner (old)
-  // v3.6 SMOOTH CORNERING (learned from Tung's code): the larger the line error the SLOWER + STRONGER steering, near the edge PIVOT so the line is not lost
-  float brakeK;          // brake by error: 0.45 (old) .. 0.85 (new): at 2.5 channels error -> (1 - hamK) of the speed remains
-  float kpBoost;       // error >= 1.8 channels: kp x kpBoost (1.0 = old, 1.25 = new)
-  float pivE;          // line touches the edge (|error| >= pivE) and it is NOT a junction -> pivot with the inner wheel reversing. 0 = off
-  uint8_t cornerMode;  // C3: command 'uturn': 1 = ANTI U-TURN (remember the driven path) | 0 = off. (C2 used this slot for 'xv' - removed)
-  uint8_t avScan;      // C2: 1 = read the line also while GOING OUT / PARALLEL | 0 = only when RETURNING (narrow track, no false catch of the border line)
-  uint8_t jnMode;      // C2: 1 = within 60 cm of a JUNCTION / CLUSTER: v3.8-style following (correct branch turns: touching circles, squares) | 0 = gemini always
-};
-struct CfgC1 {   // version C (gemini_V3) before 05/11
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-  float finGo;         // v2.9.6: sensor bar touches the FINISH BOX edge -> drive this many mm further then stop (so the robot sits in the MIDDLE of the box)
-  float mFast, mPre;   // v3.0 FAST RUN by map: straight speed (%), look-ahead distance to slow down (mm)
-  // v3.2 SMOOTH RUN
-  float sdly;          // sensor latency (ms): per-channel lag compensation (command 'lag'). 0 = off
-  uint8_t wpid;        // 1 = per-wheel SPEED PID (encoder) | 0 = direct PWM like v3.1
-  float vfull;         // wheel speed at 100% PWM (mm/s) - measured with command 'wcal'. 0 = not measured -> PID turns itself off
-  float wkp, wki;      // wheel speed PID gains
-  float alat;          // lateral acceleration limit when entering bends (mm/s2): the sharper the bend the slower. 0 = off
-  uint8_t curveOld;    // v3.4: 0 = curve/S-bend line loss -> brake + turn NOW (new) | 1 = like a 90-degree corner (old)
-  // v3.6 SMOOTH CORNERING (learned from Tung's code): the larger the line error the SLOWER + STRONGER steering, near the edge PIVOT so the line is not lost
-  float brakeK;          // brake by error: 0.45 (old) .. 0.85 (new): at 2.5 channels error -> (1 - hamK) of the speed remains
-  float kpBoost;       // error >= 1.8 channels: kp x kpBoost (1.0 = old, 1.25 = new)
-  float pivE;          // line touches the edge (|error| >= pivE) and it is NOT a junction -> pivot with the inner wheel reversing. 0 = off
-};
-struct CfgV35 {   // version v3.4 - v3.5
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-  float finGo;         // v2.9.6: sensor bar touches the FINISH BOX edge -> drive this many mm further then stop (so the robot sits in the MIDDLE of the box)
-  float mFast, mPre;   // v3.0 FAST RUN by map: straight speed (%), look-ahead distance to slow down (mm)
-  // v3.2 SMOOTH RUN
-  float sdly;          // sensor latency (ms): per-channel lag compensation (command 'lag'). 0 = off
-  uint8_t wpid;        // 1 = per-wheel SPEED PID (encoder) | 0 = direct PWM like v3.1
-  float vfull;         // wheel speed at 100% PWM (mm/s) - measured with command 'wcal'. 0 = not measured -> PID turns itself off
-  float wkp, wki;      // wheel speed PID gains
-  float alat;          // lateral acceleration limit when entering bends (mm/s2): the sharper the bend the slower. 0 = off
-  uint8_t curveOld;    // v3.4: 0 = curve/S-bend line loss -> brake + turn NOW (new) | 1 = like a 90-degree corner (old)
-};
-struct CfgV32 {   // version v3.2 - v3.3
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-  float finGo;         // v2.9.6: sensor bar touches the FINISH BOX edge -> drive this many mm further then stop (so the robot sits in the MIDDLE of the box)
-  float mFast, mPre;   // v3.0 FAST RUN by map: straight speed (%), look-ahead distance to slow down (mm)
-  // v3.2 SMOOTH RUN
-  float sdly;          // sensor latency (ms): per-channel lag compensation (command 'lag'). 0 = off
-  uint8_t wpid;        // 1 = per-wheel SPEED PID (encoder) | 0 = direct PWM like v3.1
-  float vfull;         // wheel speed at 100% PWM (mm/s) - measured with command 'wcal'. 0 = not measured -> PID turns itself off
-  float wkp, wki;      // wheel speed PID gains
-  float alat;          // lateral acceleration limit when entering bends (mm/s2): the sharper the bend the slower. 0 = off
-};
-struct CfgV31 {   // version v3.0 - v3.1
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-  float finGo;         // v2.9.6: sensor bar touches the FINISH BOX edge -> drive this many mm further then stop (so the robot sits in the MIDDLE of the box)
-  float mFast, mPre;   // v3.0 FAST RUN by map: straight speed (%), look-ahead distance to slow down (mm)
-};
-struct CfgV296 {   // version v2.9.6
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-  float finGo;         // v2.9.6: sensor bar touches the FINISH BOX edge -> drive this many mm further then stop (so the robot sits in the MIDDLE of the box)
-};
-struct CfgV295 {   // version v2.9 - v2.9.5
-  uint32_t magic;
-  uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs;
-  int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax;
-  float cpr, wheel, track;
-  float obs, lat, pass, sensAx, finMin;
-  float vcal;
-  float aout, aback; uint8_t wifi;
-  uint8_t avMode;          // 0 = AUTO (measure the brick with the VL53), 1 = MANUAL (distances you set)
-  float outMm, parMm;      // MANUAL: diagonal-out distance, parallel distance (mm)
-  float avSpd;             // (v2.2) avoid speeds - kept for compatibility
-  // v2.8: per-segment avoid speeds + BRAKING
-  float spdOut, spdPar, spdRet, spdTurn;   // % speed: diagonal out, parallel, diagonal back, turn
-  float brkRev, brkMs, decMm;              // braking: reverse force (%), time (ms), slowdown distance before the stop point (mm)
-  // v2.8
-  uint8_t retMode;     // return-to-line method: 0 = FOLLOW DIRECTLY (arc, v2.4) | 1 = STOP - CENTER - TURN (v2.3, stable)
-  uint8_t runOled;     // 1 = screen updates while running | 0 = off (more regular line loop)
-  float turnLead;      // turn inertia compensation (ms): stop early based on turn rate
-  float cornerSpd;     // v2.8: speed when approaching a 90-degree corner / sharp bend (%)
-  uint8_t maskBits;    // v2.9: disable channels manually (bit0 = D1 ... bit7 = D8)
-  uint8_t jMode;       // v2.9: junctions inside a CLUSTER (squares / hexagons): 1 = KEEP HEADING (pick the branch that brings the robot back to the main heading), 0 = always by 'pref'
-  uint8_t noAuto;      // v2.9.4: 0 = AUTO-disable stuck channels while running (default), 1 = no auto-disable (stored in a pad byte, size unchanged)
-};
-// version v1.2 (to migrate old parameters without losing calibration / cpr)
-struct CfgV12 {
-  uint32_t magic; uint16_t lmin[8], lmax[8];
-  uint8_t blackHigh, calOk, flip, pref, side, nobs; int8_t sgnL, sgnR, gsgn;
-  float kp, kd; int base, vmax; float cpr, wheel, track; float obs, lat, pass, sensAx, finMin; float vcal;
-};
-const uint32_t MAGIC = 0xF1A1D01A, MAGIC_C31 = 0xF1A1D019, MAGIC_C2 = 0xF1A1D018, MAGIC_C1 = 0xF1A1D017, MAGIC_V40 = 0xF1A1D016, MAGIC_V39 = 0xF1A1D015, MAGIC_V38 = 0xF1A1D014, MAGIC_V35 = 0xF1A1D013, MAGIC_V34 = 0xF1A1D012, MAGIC_V32 = 0xF1A1D011, MAGIC_V31 = 0xF1A1D010, MAGIC_V296 = 0xF1A1D00F, MAGIC_V295 = 0xF1A1D00E, MAGIC_V28 = 0xF1A1D00D, MAGIC_V27 = 0xF1A1D00C, MAGIC_V24 = 0xF1A1D00B, MAGIC_V22 = 0xF1A1D00A, MAGIC_V21 = 0xF1A1D009, MAGIC_V20 = 0xF1A1D008, MAGIC_V19 = 0xF1A1D007, MAGIC_V13 = 0xF1A1D006, MAGIC_V12 = 0xF1A1D005;
+const uint32_t MAGIC = 0xF1A1D01A;   // marks the NVS parameter layout of this firmware
 Cfg cfg; Preferences prefs;
 void runCmdLine(String s, bool verbose);
 void cfgSave();
@@ -757,123 +177,17 @@ void cfgDefault() {
   cfg.retMode = 1; cfg.runOled = 0; cfg.turnLead = 20;
   cfg.cornerSpd = 45; cfg.maskBits = 0; cfg.jMode = 1; cfg.noAuto = 0; cfg.finGo = 180; cfg.mFast = 100; cfg.mPre = 250;
   cfg.sdly = 15; cfg.wpid = 1; cfg.vfull = 0; cfg.wkp = 1.5f; cfg.wki = 6; cfg.alat = 0; cfg.curveOld = 1; cfg.brakeK = 0.85f; cfg.kpBoost = 1.25f; cfg.pivE = 2.5f; cfg.cornerMode = 1; cfg.avScan = 0; cfg.jnMode = 1; cfg.clusterMode = 1; cfg.vCluster = 40; cfg.pCluster = 2;
-  runCmdLine(USER_CFG, false);   // YOUR parameters (top of the file) override the defaults
+  runCmdLine(USER_CFG, false);   // tuned parameters (USER_CFG at the top of the file) override the defaults
 }
 void cfgLoad() {
   prefs.begin("thidau", false);   // NVS name kept from the first firmware so data already stored on the robot survives updates
-  Cfg t; CfgV12 o; CfgV21 q; CfgV22 w; CfgV24 y; CfgV27 z; CfgV28 x8; CfgV295 x9; CfgV296 xa; CfgV31 xb; CfgV32 xc; CfgV35 xd;
+  Cfg t;
   if (prefs.getBytes("c", &t, sizeof(t)) == sizeof(t) && t.magic == MAGIC) {
     cfg = t;
     if (cfg.avMode > 3) { cfg.avMode = 2; cfgSave(); }   // C3.19: avmode 3 = ARC avoid (new); anything above -> flowing avoid
     return;
   }
-  { CfgC31 c31;   // version C3.1 - C3.4 -> C3.5: KEEP EVERYTHING (calibration, parameters), add vclust 40 / pclust 2
-    if (prefs.getBytes("c", &c31, sizeof(c31)) == sizeof(c31) && c31.magic == MAGIC_C31) {
-      cfgDefault(); uint32_t m = cfg.magic;
-      memcpy(&cfg, &c31, sizeof(c31)); cfg.magic = m; cfg.vCluster = 40; cfg.pCluster = 2;
-      if (cfg.avMode > 2) { cfg.avMode = 2; cfg.aout = 65; cfg.aback = 65; cfg.outMm = 260; cfg.parMm = 350; }   // avmode 3 removed
-      cfgSave();
-      Serial.println("Parameters migrated to C3.5 (added vclust 40: speed inside square clusters | pclust 2: side chosen in cluster = by pref)");
-      return;
-    } }
-  { CfgC2 c2;   // version C2 / C3 -> C3.1: KEEP EVERYTHING (calibration, parameters), add 'cluster 1'
-    if (prefs.getBytes("c", &c2, sizeof(c2)) == sizeof(c2) && c2.magic == MAGIC_C2) {
-      cfgDefault(); uint32_t m = cfg.magic;
-      memcpy(&cfg, &c2, sizeof(c2)); cfg.magic = m; cfg.clusterMode = 1;
-      Serial.println("Parameters migrated to C3.1 (cluster 1: square cluster handled the old v3.8 way)");
-      return;
-    } }
-  { CfgC1 c1;   // old version C -> C2: KEEP EVERYTHING (calibration, parameters), add 2 new options
-    if (prefs.getBytes("c", &c1, sizeof(c1)) == sizeof(c1) && c1.magic == MAGIC_C1) {
-      cfgDefault(); uint32_t m = cfg.magic;
-      memcpy(&cfg, &c1, sizeof(c1)); cfg.magic = m; cfg.cornerMode = 1; cfg.avScan = 0; cfg.jnMode = 1; cfg.clusterMode = 1;
-      Serial.println("Parameters migrated to C3 (uturn 1: anti U-turn | avscan 0: avoid only follows line when returning | jnmode 1)");
-      return;
-    } }
-  if (prefs.getBytes("c", &t, sizeof(t)) == sizeof(t) && (t.magic == MAGIC_V40 || t.magic == MAGIC_V39 || t.magic == MAGIC_V38)) {
-    cfg = t; cfg.magic = MAGIC;
-    cfg.kp = 14.5f; cfg.kd = 0.55f; cfg.base = 76; cfg.vmax = 100; cfg.cornerSpd = 54;
-    cfg.alat = 3800; cfg.brakeK = 0.78f; cfg.kpBoost = 1.45f; cfg.pivE = 1.75f;
-    cfgSave();
-    Serial.println("Auto-updated to v4.1: Fix 3 squares + Fix 90-degree L corner + Fix 60cm U shape");
-    return;
-  }
-  if (prefs.getBytes("c", &xd, sizeof(xd)) == sizeof(xd) && (xd.magic == MAGIC_V35 || xd.magic == MAGIC_V34)) {   // v3.4/3.5 -> v3.6: keep everything
-    cfgDefault(); uint32_t m = cfg.magic; bool from34 = xd.magic == MAGIC_V34;
-    memcpy(&cfg, &xd, sizeof(xd)); cfg.magic = m; if (from34) cfg.curveOld = 1;
-    cfg.brakeK = 0.85f; cfg.kpBoost = 1.25f; cfg.pivE = 2.5f;
-    Serial.println("Parameters migrated to v3.6 (+ smooth cornering: brake 0.85 kpb 1.25 piv 2.5 | old way: brake 0.45;kpb 1;piv 0)");
-    return;
-  }
-  if (prefs.getBytes("c", &xc, sizeof(xc)) == sizeof(xc) && xc.magic == MAGIC_V32) {   // from v3.2/3.3: keep everything
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &xc, sizeof(xc)); cfg.magic = m; cfg.curveOld = 1;
-    Serial.println("Parameters migrated from v3.3 (+ v3.4: new curve handling - 'curve 0' for the old way)");
-    return;
-  }
-  if (prefs.getBytes("c", &xb, sizeof(xb)) == sizeof(xb) && xb.magic == MAGIC_V31) {   // from v3.0/3.1: keep everything
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &xb, sizeof(xb)); cfg.magic = m;
-    Serial.println("Parameters migrated from v3.1 (+ v3.2: lag/vfull taken from USER_CFG; if wrong type 'wcal', 'lag')");
-    return;
-  }
-  if (prefs.getBytes("c", &xa, sizeof(xa)) == sizeof(xa) && xa.magic == MAGIC_V296) {   // from v2.9.6: keep everything
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &xa, sizeof(xa)); cfg.magic = m; cfg.mFast = 100; cfg.mPre = 250;
-    Serial.println("Parameters migrated from v2.9.6");
-    return;
-  }
-  if (prefs.getBytes("c", &x9, sizeof(x9)) == sizeof(x9) && x9.magic == MAGIC_V295) {   // from v2.9 - v2.9.5: keep everything
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &x9, sizeof(x9)); cfg.magic = m; cfg.finGo = 180; cfg.mFast = 100; cfg.mPre = 250;
-    Serial.println("Parameters migrated from v2.9.x (+ fgo 180 mm: stop mid finish box)");
-    return;
-  }
-  if (prefs.getBytes("c", &x8, sizeof(x8)) == sizeof(x8) && x8.magic == MAGIC_V28) {   // from v2.8: keep everything
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &x8, sizeof(x8)); cfg.magic = m; cfg.maskBits = 0; cfg.jMode = 1;
-    Serial.println("Parameters migrated from v2.8");
-    return;
-  }
-  if (prefs.getBytes("c", &z, sizeof(z)) == sizeof(z) && z.magic == MAGIC_V27) {   // from v2.5-2.7: keep everything
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &z, sizeof(z)); cfg.magic = m; cfg.cornerSpd = 45; cfg.maskBits = 0; cfg.jMode = 1;
-    Serial.println("Parameters migrated from v2.7 (+ 90-degree corner entry speed 45%)");
-    return;
-  }
-  if (prefs.getBytes("c", &y, sizeof(y)) == sizeof(y) && y.magic == MAGIC_V24) {   // from v2.3/2.4: keep everything
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &y, sizeof(y)); cfg.magic = m;
-    cfg.retMode = 1; cfg.runOled = 0; cfg.turnLead = 20;
-    Serial.println("Parameters migrated from v2.4 (return to line: STOP-ALIGN-TURN, screen while running: OFF)");
-    return;
-  }
-  if (prefs.getBytes("c", &w, sizeof(w)) == sizeof(w) && w.magic == MAGIC_V22) {   // from v2.2: keep everything, add speeds + braking
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &w, sizeof(w)); cfg.magic = m;
-    cfg.spdOut = w.avSpd; cfg.spdPar = min(w.avSpd, 50.0f); cfg.spdRet = min(w.avSpd, 45.0f); cfg.spdTurn = 55;
-    cfg.brkRev = 35; cfg.brkMs = 50; cfg.decMm = 50;
-    Serial.println("Parameters migrated from v2.2 + added per-segment and straight speeds");
-    return;
-  }
-  if (prefs.getBytes("c", &q, sizeof(q)) == sizeof(q) &&
-      (q.magic == MAGIC_V13 || q.magic == MAGIC_V19 || q.magic == MAGIC_V20 || q.magic == MAGIC_V21)) {   // keep all old parameters
-    cfgDefault(); uint32_t m = cfg.magic;
-    memcpy(&cfg, &q, sizeof(q)); cfg.magic = m;
-    if (q.magic != MAGIC_V21) { cfg.aout = 45; cfg.aback = 45; cfg.pass = 80; }
-    cfg.avMode = 1; cfg.outMm = 260; cfg.parMm = 280; cfg.avSpd = 60;
-    cfg.spdOut = 60; cfg.spdPar = 50; cfg.spdRet = 45; cfg.spdTurn = 55; cfg.brkRev = 35; cfg.brkMs = 50; cfg.decMm = 50;
-    Serial.println("Old parameters migrated; MANUAL avoid: diagonal out 260, parallel 280 (adjust on web)");
-    return;
-  }
-  cfgDefault();
-  if (prefs.getBytes("c", &o, sizeof(o)) == sizeof(o) && o.magic == MAGIC_V12) {   // keep calibration + old pin map
-    memcpy(cfg.lmin, o.lmin, sizeof o.lmin); memcpy(cfg.lmax, o.lmax, sizeof o.lmax);
-    cfg.blackHigh = o.blackHigh; cfg.calOk = o.calOk; cfg.flip = o.flip; cfg.pref = o.pref; cfg.side = o.side; cfg.nobs = o.nobs;
-    cfg.sgnL = o.sgnL; cfg.sgnR = o.sgnR; cfg.gsgn = o.gsgn; cfg.kp = o.kp; cfg.kd = o.kd; cfg.base = o.base; cfg.vmax = o.vmax;
-    cfg.cpr = o.cpr; cfg.wheel = o.wheel; cfg.track = o.track; cfg.obs = o.obs; cfg.sensAx = o.sensAx; cfg.finMin = o.finMin; cfg.vcal = o.vcal;
-    Serial.println("Parameters migrated from v1.2 (lat/pass reset for the new avoid method)");
-  }
+  cfgDefault();   // nothing stored in this layout (first flash or an older firmware): defaults + USER_CFG
 }
 void cfgSave() { prefs.putBytes("c", &cfg, sizeof(cfg)); }
 // ---------- encoder ----------
@@ -1632,7 +946,7 @@ bool avoidObstacle() {
     // C3.19 ARC: brick orientation unknown -> lateral offset 'lat' (215 clears a brick lying ACROSS the line), pass the LONG side + 'pass'
     ang = constrain(cfg.aout, 30.0f, 85.0f); lat = max(cfg.lat, 120.0f); outDist = 0; passMm = OB_LONG + cfg.pass;
   } else if (cfg.avMode >= 1) {
-    // ===== MANUAL: drive EXACTLY the distances you set (adjust on the web: 'Diagonal out', 'Parallel') =====
+    // ===== MANUAL: drive EXACTLY the set distances (adjust on the web: 'Diagonal out', 'Parallel') =====
     ang = constrain(cfg.aout, 30.0f, 90.0f);
     turnTo(h + ang * s, cfg.spdTurn);                  // the turn OUT is still a pivot in place (needs the lateral offset right away so it does not sweep into the brick)
     outDist = max(30.0f, cfg.outMm);
@@ -2724,7 +2038,7 @@ bool quietCmd = false;   // loading several commands at once (split by ';') -> d
 void doCmd(String s);
 // v3.3 EXPORT PARAMETERS: print 1 line containing ALL current parameters. Copy that line:
 //   - paste it back into the Serial Monitor (1 line, Enter) -> everything is reloaded
-//   - send it to whoever writes the code -> paste into USER_CFG at the top -> the new code defaults = your parameters
+//   - paste it into USER_CFG at the top of the file -> these values become the defaults of the next build
 // C3.17: the parameter line is built once, printed on Serial ('export') and shown on the web page (no USB cable on the track)
 String cfgLine() {
   char b[1100]; int n = 0;
