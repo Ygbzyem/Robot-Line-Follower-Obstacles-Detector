@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this firmware or its documentation, please cite it as below."
+title: "High-Speed Line-Following Robot with Obstacle Avoidance on ESP32-S3"
+type: software
+authors:
+  - family-names: "Võ"
+    given-names: "Châu Tuấn"
+    affiliation: "FPT University"
+  - family-names: "Phạm"
+    given-names: "Minh Tùng"
+    affiliation: "FPT University"
+  - family-names: "Nguyễn"
+    given-names: "Viết Hùng"
+    affiliation: "FPT University"
+  - family-names: "Trần"
+    given-names: "Tuấn Lâm"
+    affiliation: "FPT University"
+version: "1.0.0"
+date-released: "2026-12-02"
+license: MIT
+repository-code: "https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector"
+abstract: >-
+  ESP32-S3 line-following robot that won the F-Chip F-Maze-Solving contest (December 2026)
+  with a completion time of 56 s. Eight-channel photoresistor line sensing with lag compensation,
+  per-wheel speed control, PD steering, gyro heading keeping through square, hexagon and circle
+  junction clusters, and obstacle avoidance with a VL53L0X distance sensor.
+keywords:
+  - line-following robot
+  - ESP32-S3
+  - PID control
+  - obstacle avoidance
+  - PlatformIO
