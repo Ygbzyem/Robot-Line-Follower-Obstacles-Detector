@@ -21,3 +21,5 @@ PLATFORMIO_SRC_DIR=src/tests/hardware/Test_Power pio run -t upload && pio device
 | 11 | Test_FullRobot | `src/tests/integration/` | Every module and the whole robot | Self test reports all PASS |
 
 After the tests, flash the contest firmware and run the first-run steps in the main README.
+
+Record the measured values (encoder counts, wheel speed, sensor lag, battery correction) in [results.md](results.md).
