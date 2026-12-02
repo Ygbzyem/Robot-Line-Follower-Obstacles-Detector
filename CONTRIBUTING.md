@@ -15,6 +15,7 @@
 - 2-space indentation, UTF-8, LF line endings (see `.editorconfig`).
 - New parameters must be stored in NVS and appear in the `export` line.
 - Keep the tuned values in `USER_CFG` when changing defaults.
+- The contest sketch is split into tabs (`a_config.ino` … `l_app.ino`). Keep the letter prefixes: the tools merge the tabs in alphabetical order, which is the order the declarations need.
 
 ## Versioning and releases
 

@@ -4,6 +4,9 @@ All notable changes to the contest firmware. Format based on [Keep a Changelog](
 
 ## [Unreleased]
 
+### Removed
+- Migration code for the NVS parameter layouts of firmware older than 7 November 2026 (14 old structs and their load branches, about 460 lines). A robot that still holds such data loads the defaults and `USER_CFG` instead.
+
 ### Added
 - `.gitattributes`: LF line endings for every text file.
 - `CITATION.cff` with the four team members.
@@ -11,6 +14,9 @@ All notable changes to the contest firmware. Format based on [Keep a Changelog](
 - `test/sim/`: firmware-in-the-loop simulator and benchmark script (optional, not run by CI).
 
 ### Changed
+- Contest sketch split into 13 tabs by function (`a_config.ino` … `l_app.ino`); `setup()` / `loop()` in the main file call `robotSetup()` / `robotLoop()`. The merged code is the same as v1.0.0 apart from the items below; simulator runs give byte-identical event logs.
+- Sketch header shortened from 233 to 26 lines; the version history lives in this file.
+- Code comments no longer address the reader as "you".
 - `LICENSE` lists the four team members.
 - `CONTRIBUTING.md` defines the version numbers and the release steps.
 
