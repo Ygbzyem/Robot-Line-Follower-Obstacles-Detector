@@ -27,9 +27,9 @@ test/sim/
 Chạy ở thư mục gốc repo:
 
 ```sh
-g++ -O2 -std=gnu++17 -w -Itest/sim/stubs \
-  -DFWFILE='"../../src/competition/Robot_Competition/Robot_Competition.ino"' \
-  test/sim/sim.cpp -o test/sim/robot_sim
+D=src/competition/Robot_Competition
+cat $D/Robot_Competition.ino $D/[a-z]_*.ino > test/sim/fw_all.ino      # ghép các tab giống công cụ Arduino
+g++ -O2 -std=gnu++17 -w -Itest/sim/stubs -DFWFILE='"fw_all.ino"' test/sim/sim.cpp -o test/sim/robot_sim
 ```
 
 ## Chạy một sa bàn

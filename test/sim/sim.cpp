@@ -1,8 +1,9 @@
 // Firmware-in-the-loop simulator for the line-following robot.
-// Compiles the unmodified contest sketch (path given by -DFWFILE) against the stub headers in stubs/,
+// Compiles the contest sketch (its tabs merged into one file, given by -DFWFILE) against the stub headers in stubs/,
 // and closes the loop through a planar model of the robot, the line sensor bar, the gyro and the VL53L0X.
 // Build from the repository root:
-//   g++ -O2 -std=gnu++17 -w -Itest/sim/stubs -DFWFILE='"../../src/competition/Robot_Competition/Robot_Competition.ino"' test/sim/sim.cpp -o test/sim/robot_sim
+//   cat src/competition/Robot_Competition/Robot_Competition.ino src/competition/Robot_Competition/[a-z]_*.ino > test/sim/fw_all.ino
+//   g++ -O2 -std=gnu++17 -w -Itest/sim/stubs -DFWFILE='"fw_all.ino"' test/sim/sim.cpp -o test/sim/robot_sim
 // Settings come from environment variables; see test/sim/README.md.
 #include <vector>
 #include <array>

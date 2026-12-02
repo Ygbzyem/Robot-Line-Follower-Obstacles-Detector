@@ -29,3 +29,4 @@ recordings/
 # Simulator build output
 test/sim/robot_sim
 test/sim/robot_sim.exe
+test/sim/fw_all.ino
