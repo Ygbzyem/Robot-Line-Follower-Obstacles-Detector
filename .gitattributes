@@ -1,0 +1,19 @@
+# Normalize line endings: text files are stored and checked out with LF on every OS
+# (matches .editorconfig), whatever core.autocrlf is set to on the PC.
+* text=auto eol=lf
+
+# Windows scripts keep CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never convert, never diff as text
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.docx binary
+*.zip  binary
+*.bin  binary
+*.elf  binary
