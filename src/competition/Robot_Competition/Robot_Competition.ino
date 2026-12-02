@@ -1,6 +1,13 @@
 /*
   LINE ROBOT - CONTEST FIRMWARE (official contest track)                   version C3 (from C2)
   --------------------------------------------------------------------------------
+  VERSION C3.33 (02/12): official track log - after line losses the robot turned the WRONG WAY, spun 190-230 deg and grabbed the old line
+                    backward ('D' turn 180). Cause: the corner lock (cornerSide) never cleared - it needed 2 black channels centered, but at 12 mm
+                    spacing the real line often blackens ONE -> the next corner on the other side was ignored ('h') and the stale side was used.
+                    Fix: unlock with 1 channel; the lock also expires 200 mm after the corner; dashed-line glide accepts a 1-channel line.
+                    Simulation (real sensor model, line 16 / 20 mm): square 536/540 (was 536), line 90/90, hexagon 279/300 (was 275),
+                    circle exit 76/90 (was 72).
+  VERSION C3.32 (28/11): the CIRCLES summary line now goes into the web log (right under RESULT), not only to the USB Serial.
   VERSION C3.31 (28/11): CIRCLE CLUSTER rebuilt from the REAL sensor data (C3.30 2 mm capture; sensor spacing ~12 mm = D1-D8 edges 88 mm,
                     line 16 mm at home / 20 mm at the contest). The simulator now uses that sensor model and reproduces the real failure
                     (C3.30 logic: 18/96 circle runs ok, robot loops like the real log).
@@ -235,7 +242,7 @@ struct Tr { uint16_t t; int32_t d; int8_t p; uint8_t v; char ph; uint8_t nb; uin
 // ================= YOUR PARAMETERS =================
 // Loaded automatically when: the code is flashed for the first time (no parameters yet), or after 'reset'. New code still KEEPS the parameters stored in the robot.
 // UPDATE: type 'export' in the Serial Monitor -> copy the whole line -> paste between the 2 double quotes below (replace the old line).
-const char* USER_CFG = "kp 10.6;kd 0.4;sp 80;vmax 100;cspd 39;vfast 73;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 576.3;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 0.964;obs 400;lat 190;pass 40;nobs 0;side 0;avmode 3;aout 58;aback 65;out 76;par 300;vout 51;vpar 51;vret 44;vturn 51;retm 0;brev 75;bms 90;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1583;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 22;pclust 2;dband 25";   // 28/11: your tuned parameters after C3.25 (obs 400, brev 75, bms 90, par 300) | 30/11: vk 0.964 from vcal 7.71 (multimeter)
+const char* USER_CFG = "kp 10.6;kd 0.4;sp 80;vmax 100;cspd 39;vfast 73;mpre 250;tlead 20;jmode 1;pref 0;mask 0;auto 1;cpr 576.3;wheel 48;track 128;sens 115;fin 500;fgo 180;vk 1;obs 400;lat 190;pass 40;nobs 0;side 0;avmode 3;aout 58;aback 65;out 76;par 300;vout 51;vpar 51;vret 44;vturn 51;retm 0;brev 75;bms 90;dec 50;roled 0;wifi 1;lag 8;wpid 1;wkp 1.5;wki 6;alat 3800;vfull 1583;curve 1;brake 0.78;kpb 1.45;piv 1.75;uturn 1;avscan 0;jnmode 1;cluster 1;vclust 22;pclust 2;dband 25";   // 28/11: your tuned parameters after C3.25 (obs 400, brev 75, bms 90, par 300)
 // ================= EDIT HERE =================
 bool REV_L = true;     // LEFT motor reversed (confirmed)
 bool REV_R = false;
@@ -1218,6 +1225,7 @@ float avRefX = 0, avRefY = 0, avRefH = 0;
 bool obstacleExitLineTarget();
 // C3.30 CLUSTER CAPTURE (diagnostic): every 2 mm the 8 analog channels (0-F, F = black) + heading. Starts at the first wide trace
 //  (>= 3 channels) or 2 traces after 150 mm of the run, keeps 100 samples before and 400 after (~1 m) -> "CAPTURE 2mm" in the log.
+char cxLog[4][150]; int nCx = 0;   // C3.31: circle cluster summaries for the web log (last 4)
 struct Cap { int16_t d, h; uint32_t v; };
 const int NCAP = 500; Cap cap[NCAP]; int nCap = 0, capTrig = -1; float capLastD = -1e9;
 void traceTick() {
@@ -1979,7 +1987,7 @@ void runCourse() {
   if (recOn) { nProf = nNode = 0; mapOk = false; }
   if (cfg.wpid && !wpidOk()) Serial.println("!! Wheel speed PID NOT active: type 'wcal' (measure wheel speed) once");
   Serial.printf("MODE: %s%s\n", MODEN[runMode], runMode == 2 && !mapOk ? " - NO MAP -> NORMAL run" : "");
-  runActive = true; avObOn = false; avExitFilter = false; avGate = false; adc2Zero = 0; stuckEv = 0; nBack = 0; for (int i = 0; i < 8; i++) sStuck[i] = false; nEv = 0; cntL = 0; cntJ = 0; nObs = 0; vlOn = true; spinStop = false; spinAcc = 0; tSpin = millis(); tRun0 = millis(); d0 = dist(); nTr = 0; tracing = true; nCap = 0; capTrig = -1; capLastD = -1e9; phase = '-'; vlMinRun = 8190; vlN = 0;
+  runActive = true; avObOn = false; avExitFilter = false; avGate = false; adc2Zero = 0; stuckEv = 0; nBack = 0; for (int i = 0; i < 8; i++) sStuck[i] = false; nEv = 0; cntL = 0; cntJ = 0; nObs = 0; vlOn = true; spinStop = false; spinAcc = 0; tSpin = millis(); tRun0 = millis(); d0 = dist(); nTr = 0; tracing = true; nCap = 0; capTrig = -1; capLastD = -1e9; nCx = 0; phase = '-'; vlMinRun = 8190; vlN = 0;
   float lastErr = 0, lastPos = 0, spd = cfg.base, finStart = -1, hFin = 0;
   // FIX-001: the filter belongs to the current line-following session, do not keep samples from before the turn/search.
   float smoothPos = 0, filtDe = 0;
@@ -2198,8 +2206,9 @@ void runCourse() {
           float u = cfg.kp * cfg.kpBoost * e + cfg.kd * de;
           driveV(v + u, v - u);
         }
-        Serial.printf("CIRCLES: arcs %.0f mm (entry slide %.0f mm), %d edge switches, line heading max %.0f deg -> %s\n", dist() - d0c, slide, nSw, maxDev,
-                      exitWhy == 1 ? "exit line found" : exitWhy == 3 ? "line lost, search" : "too long, normal following");
+        snprintf(cxLog[nCx % 4], sizeof cxLog[0], "CIRCLES at %.0f mm: arcs %.0f mm (entry slide %.0f mm), %d edge switches, line heading max %.0f deg -> %s",
+                 d0c - d0, dist() - d0c, slide, nSw, maxDev, exitWhy == 1 ? "exit line found" : exitWhy == 3 ? "line lost, search" : "too long, normal following");
+        Serial.println(cxLog[nCx % 4]); nCx++;
         logEv(exitWhy == 1 ? 'e' : 'X'); cxCandD = -1e9;
         hRef = hC; gridOn = false; gridCand = -1e9; hexW = -1e9; dCv = -1e9; crLastD = dist();
         lineCtl = 0; centeredD = -1e9; nR = nL = 0; phase = '-'; lastErr = 0; tPrev = micros(); spd = min(spd, (float)cfg.cornerSpd);
@@ -2268,7 +2277,7 @@ void runCourse() {
       // FIX-001: followed the CENTER of the narrow line continuously for 20 mm -> the old corner is passed.
       // Allow the next zigzag apex on the other side while gz is still large; do not unlock
       // just because the L corner apex sweeps briefly across the middle of the sensor bar while cornering.
-      if (!junc && maxRun >= 2 && fabsf(posC) < 0.8f) {
+      if (!junc && maxRun >= 1 && fabsf(posC) < 0.8f) {   // C3.33: maxRun >= 1 (at 12 mm spacing the line often blackens ONE channel -> the lock never cleared)
         if (centeredD < -1e8) centeredD = dist();
         if (cornerSide != 0 && dist() - centeredD >= 20.0f) {
           cornerSide = 0; lastRD = lastLD = lastBD = -1e9;
@@ -2296,7 +2305,7 @@ void runCourse() {
         tCorner = millis(); dCornerBar = dist();
       } else if (edgeR || edgeL) {
         int newSide = edgeR ? 1 : -1;
-        bool sameOrFresh = (cornerSide == 0) || (cornerSide == newSide) || (dist() - dCornerBar > 85.0f && fabsf(gz) < 95.0f);
+        bool sameOrFresh = (cornerSide == 0) || (cornerSide == newSide) || (dist() - dCornerBar > 85.0f && fabsf(gz) < 95.0f) || dist() - dCornerBar > 200.0f;   // C3.33: 200 mm after the corner the lock is stale even while swinging
         if (sameOrFresh) {
           heldEdgeLogged = false;
           if (edgeR) lastRD = dist();
@@ -2474,7 +2483,6 @@ void runCourse() {
         else { s = (cornerSide != 0 && !gClus) ? cornerSide : (lastRD > lastLD ? 1 : -1); why2 = 'b'; }
         if (!corner) { corner = true; dCornerBar = max(lastRD, lastLD); }
       } else s = corner ? cornerSide : (lastPos > 0 ? 1 : -1);
-
       bool mapGap = false; float hLoss = heading(), dLoss = dist() - d0, mLoss = mapPos();
       if (mapUse) {
         int j = mapFind(mLoss, "Lg", 150, hLoss);
@@ -2491,7 +2499,7 @@ void runCourse() {
         phase = 'g'; float g0 = dist(), hg = heading(); bool back = false; uint32_t tg = millis();
         while (!aborted && dist() - g0 < GAP_MM && millis() - tg < 400) {
           update(); readLine();
-          if (seen && peakV >= 0.6f && maxRun >= 2) { back = true; break; }
+          if (seen && peakV >= 0.6f && maxRun >= 1) { back = true; break; }   // C3.33: a 1-channel line is real at 12 mm spacing
           float b = min(max(spd, 30.0f), 55.0f), corr = constrain(2.0f * (hg - heading()) - 0.05f * gz, -15.0f, 15.0f);
           driveV(b - corr, b + corr);
         }
@@ -3155,7 +3163,7 @@ void wifiStop() {
 // print the whole log (parameters + results + events + 50 ms table) through out()
 template <class F> void writeLog(F out) {
   char b[160];
-  snprintf(b, sizeof b, "LINE ROBOT C3.31 | battery %.2f V | MPU %s VL53 %s\n", vbat, mpuOk ? "OK" : "NO", vlOk ? "OK" : "NO"); out(b);
+  snprintf(b, sizeof b, "LINE ROBOT C3.33 | battery %.2f V | MPU %s VL53 %s\n", vbat, mpuOk ? "OK" : "NO", vlOk ? "OK" : "NO"); out(b);
   snprintf(b, sizeof b, "kp %.2f kd %.3f sp %d vmax %d | cpr %.0f wheel %.1f track %.0f sens %.0f fin %.0f\n",
            cfg.kp, cfg.kd, cfg.base, cfg.vmax, cfg.cpr, cfg.wheel, cfg.track, cfg.sensAx, cfg.finMin); out(b);
   snprintf(b, sizeof b, "obs %.0f lat %.0f pass %.0f aout %.0f aback %.0f nobs %d side %s | enc %+d %+d gyro %+d\n",
@@ -3178,6 +3186,8 @@ template <class F> void writeLog(F out) {
   if (!cfg.avMode) { snprintf(b, sizeof b, " | brick measured width ~%.0f (%s)", 2 * avHalfW, avLen < 150 ? "ACROSS" : "READ"); out(b); }
   out("\n");
   snprintf(b, sizeof b, "RESULT: %s | %.2f s | %.0f mm | %.2f m/s | %d obstacles | %d line losses\n", res.why, res.t, res.d, res.v, res.obs, res.lost); out(b);
+  if (nCx == 0) out("CIRCLE CLUSTER: arc mode never started (no 'E')\n");
+  for (int i = max(0, nCx - 4); i < nCx; i++) { out(cxLog[i % 4]); out("\n"); }
   out("EVENTS (E circle cluster: follow the arcs, e circle exit line found, K 90-degree corner seen, L line lost, O obstacle met, P start: drive straight out of the black box, H hexagon cluster: main heading locked, 1/4/5/7 avoid step started (7 = arc to find line), T line seen while avoiding, M follow line while moving, G line seen mid-way -> follow now, C line caught (old way: stop-center-turn), X avoid saw no line, Z failed to catch line, R back up to find line (overshot), V spinning stopped, o avoid done, F finish, u ignore U-TURN line in cluster, q line lost on curve -> straight + turn now, W avoid: crossed the line -> drive onto it then turn, D avoid: following backward -> turn 180, B avoid: too close to brick -> back up, m turn by MAP, x map mismatch -> off, g line lost in the middle -> go straight to re-catch (dashed line), > < chose turn RIGHT/LEFT, reason: b branch seen on 1 side, n T-junction by preference, f unclear):\n");
   snprintf(b, sizeof b, "  (%d junctions J, %d line losses L; important events below, J omitted)\n", cntJ, cntL); out(b);
   for (int i = 0; i < evCount(); i++) { const Ev &e = evAt(i); if (e.c == 'J') continue; snprintf(b, sizeof b, "  %c %6.0f mm %6.2f s  heading %+7.1f  black %u\n", e.c, e.d, e.t, e.h, e.nb); out(b); }
