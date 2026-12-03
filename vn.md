@@ -24,7 +24,11 @@ Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cu�
 
 ## Kết quả
 
-Bản phát hành **v1.0.0** là phiên bản firmware chạy tốt nhất: C3.33 với cấu hình motor 500 rpm lưu trong `USER_CFG` của sketch. Thành tích: hạng 1 vòng chung kết F-Maze-Solving của F-Chip (tháng 12/2026), thời gian hoàn thành **56 s**. Video lượt chạy: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (xem thêm [media/videos](media/videos/vn.md)).
+Bản phát hành **v1.0.0** là phiên bản firmware chạy tốt nhất: C3.33 với cấu hình motor 500 rpm lưu trong `USER_CFG` của sketch. Thành tích: hạng 1 cuộc thi robot dò line F-Maze-Solving do câu lạc bộ F-Chip tổ chức tại Đại học FPT, cơ sở TP. Hồ Chí Minh (vòng loại 11/11/2026, vòng chung kết 02/12/2026), đội **NoSmoking**, thời gian hoàn thành **56 s**. Video lượt chạy: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (xem thêm [media/videos](media/videos/vn.md)).
+
+| Vòng chung kết, 02/12/2026 | Giấy chứng nhận giải nhất |
+|---|---|
+| ![Đội NoSmoking tại vòng chung kết](media/photos/final_team.jpg) | ![Giấy chứng nhận giải nhất và giấy chứng nhận tham gia](media/photos/final_certificates.jpg) |
 
 | Phần | Trạng thái |
 |---|---|
@@ -264,7 +268,7 @@ Xem [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Nhóm thực hiện
 
-Thiết kế vi mạch bán dẫn, Đại học FPT:
+Đội **NoSmoking**, ngành Thiết kế vi mạch bán dẫn, Đại học FPT:
 
 - Võ Châu Tuấn
 - Phạm Minh Tùng

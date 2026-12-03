@@ -24,7 +24,11 @@ High-speed line-following robot with obstacle avoidance on ESP32-S3, built for t
 
 ## Results
 
-Release **v1.0.0** is the best-performing version of the firmware: C3.33 with the 500 rpm motor setup stored as `USER_CFG` in the sketch. Achievement: 1st place in the F-Chip F-Maze-Solving final (December 2026), completion time **56 s**. Video of the run: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (see also [media/videos](media/videos/README.md)).
+Release **v1.0.0** is the best-performing version of the firmware: C3.33 with the 500 rpm motor setup stored as `USER_CFG` in the sketch. Achievement: 1st place in the F-Maze-Solving line-following robot competition organized by F-Chip Club at FPT University, Ho Chi Minh City campus (qualifying round November 11, 2026, final round December 2, 2026), team **NoSmoking**, completion time **56 s**. Video of the run: [YouTube](https://www.youtube.com/shorts/COkNXPKl4v0) (see also [media/videos](media/videos/README.md)).
+
+| Final round, December 2, 2026 | First prize certificate |
+|---|---|
+| ![Team NoSmoking at the final round](media/photos/final_team.jpg) | ![First prize and participation certificates](media/photos/final_certificates.jpg) |
 
 | Part | Status |
 |---|---|
@@ -262,7 +266,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Team
 
-Semiconductor IC Design, FPT University:
+Team **NoSmoking**, Semiconductor IC Design, FPT University:
 
 - Võ Châu Tuấn
 - Phạm Minh Tùng

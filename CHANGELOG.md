@@ -12,6 +12,7 @@ All notable changes to the contest firmware. Format based on [Keep a Changelog](
 - `CITATION.cff` with the four team members.
 - `docs/testing/results.md`: values measured on the robot.
 - `test/sim/`: firmware-in-the-loop simulator and benchmark script (optional, not run by CI).
+- Photos of the final round and the certificates (`media/photos/final_team.jpg`, `final_certificates.jpg`), shown in the README Results section.
 
 ### Changed
 - Contest sketch split into 13 tabs by function (`a_config.ino` … `l_app.ino`); `setup()` / `loop()` in the main file call `robotSetup()` / `robotLoop()`. The merged code is the same as v1.0.0 apart from the items below; simulator runs give byte-identical event logs.
