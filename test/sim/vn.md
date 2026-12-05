@@ -40,7 +40,24 @@ TRK=test/sim/tracks/c5r113.txt ENDX=852 TRACE=trace.txt test/sim/robot_sim
 
 Dòng in ra cuối cùng là `@@ RESULT why=<lý do dừng> t=<s> X=<mm> Y=<mm> TH=<độ> contact=<n> simT=<s>`. File `trace.txt` ghi `thời gian x y hướng pha` mỗi 20 ms (vị trí trục bánh). Thêm `DUMP=1` để in nhật ký sự kiện của lượt chạy.
 
-Các biến môi trường (giá trị mặc định, ý nghĩa) được liệt kê đầy đủ trong bảng của [README.md](README.md#run-one-track): `TRK`, `ENDX`, `TMAX`, `X0`/`Y0`/`TH0`, `CMD`, `VMAXS`, `TAU`, `DBAND`, `WSKEW`, `SENSP`, `PITCH`, `SRS`, `LHW` (10 = line 20 mm, 8 = line 16 mm), `SDLY`, `OBX`/`OBY`/`OBL`/`OBW`, `TRACE`.
+| Biến | Mặc định | Ý nghĩa |
+|---|---:|---|
+| `TRK` | – | File sa bàn (bắt buộc) |
+| `ENDX`, `ENDY` | 2400, tắt | Dừng khi xe vượt qua toạ độ x hoặc y này (mm) |
+| `TMAX` | 30 | Giới hạn thời gian (s) |
+| `X0`, `Y0`, `TH0` | -300, 0, 0 | Vị trí xuất phát (mm) và hướng (độ) |
+| `CMD` | – | Dòng thông số áp dụng sau `USER_CFG`, ví dụ `kp 14;vmax 90` |
+| `VMAXS` | 1157 | Tốc độ bánh tối đa (mm/s) |
+| `TAU` | 0.1 | Hằng số thời gian đáp ứng tốc độ bánh (s) |
+| `DBAND` | 0 | Vùng chết của motor (% PWM) |
+| `WSKEW` | 0 | Độ lệch giữa hai bánh (0.03 = 3 %) |
+| `SENSP` | 115 | Khoảng cách từ thanh cảm biến tới trục bánh (mm) |
+| `PITCH` | 12 | Khoảng cách giữa các mắt cảm biến (mm) |
+| `SRS` | 4.5 | Nửa bề rộng vùng mắt cảm biến nhìn thấy (mm) |
+| `LHW` | 10 | Nửa bề rộng line (mm): 10 = line thi đấu 20 mm, 8 = line 16 mm |
+| `SDLY` | 0.008 | Độ trễ cảm biến (s) |
+| `OBX`, `OBY`, `OBL`, `OBW` | tắt | Viên gạch: x của mặt gần, y của tâm, chiều dài theo x, chiều rộng theo y (mm) |
+| `TRACE` | trace.txt | File ghi vết |
 
 ## Benchmark
 
