@@ -6,7 +6,7 @@
 ![MCU](https://img.shields.io/badge/MCU-ESP32--S3-blue)
 ![Framework](https://img.shields.io/badge/Arduino--ESP32-3.0.7-teal)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+![Release](https://img.shields.io/badge/release-v1.0.1-blue)
 ![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-1st%20place-gold)
 
 Robot dò line tốc độ cao có né vật cản trên ESP32-S3, làm cho cuộc thi robot dò line mê cung của F-Chip. **Thành tích: hạng 1 cuộc thi F-Maze-Solving, tháng 12/2026.**
@@ -68,7 +68,7 @@ Robot-Line-Follower-Obstacles-Detector/
 ├── src/
 │   ├── README.md                          # giải thích từng thư mục
 │   ├── competition/                       # code ĐANG CHẠY trên xe
-│   │   └── Robot_Competition/             # firmware thi đấu C3.33 (v1.0.0), 13 tab
+│   │   └── Robot_Competition/             # firmware thi đấu C3.33 (v1.0.1), 13 tab
 │   │
 │   ├── archive/                           # các bản thi đấu cũ, không nạp nữa
 │   │   ├── Robot_Competition_C334/        # C3.34  bản thử giao cắt chữ X sau chung kết
@@ -164,7 +164,7 @@ Khối pin gồm hai pin 18650 nối tiếp (2S: danh định 7,4 V, đầy 8,4 
 **Hạn chế**
 
 - Không thay pin nhanh giữa các lượt được; cả khối pin phải sạc bằng bộ sạc 2S (8,4 V).
-- Phần lớn mạch bảo vệ đơn giản không cân bằng cell. Thỉnh thoảng nên đo điện áp từng cell và sạc riêng nếu hai cell lệch nhau.
+- Mạch cân bằng chỉ cân bằng hai cell khi pin được sạc qua mạch. Thỉnh thoảng nên đo điện áp từng cell và sạc riêng nếu hai cell lệch nhau; nếu dùng mạch chỉ có bảo vệ thì luôn phải làm vậy.
 - Mạch bảo vệ có giới hạn dòng. Motor bị kẹt hoặc đảo chiều gấp có thể làm mạch ngắt nguồn giữa lượt chạy, nên chọn mạch có dòng định mức cao hơn hẳn dòng kẹt của cả hai motor.
 - Xe không dùng cầu chì: mạch bảo vệ pin là lớp bảo vệ chập mạch duy nhất, nên đi dây nguồn ngắn, bọc cách điện và gọn gàng.
 - Nhiệt khi hàn có thể làm hỏng pin 18650. Hàn bấm lá kẽm (niken) hoặc dùng pin có sẵn chân hàn sẽ an toàn hơn.
@@ -249,11 +249,12 @@ Giải thích từng lệnh, giá trị hiện tại và khi nào nên chỉnh: 
 
 ## Lịch sử phiên bản
 
-Xe đã chạy `src/competition/Robot_Competition` ở chung kết (bản phát hành v1.0.0, firmware C3.33); sau đó sketch được chia thành nhiều tab mà không đổi hành vi (CHANGELOG, mục Unreleased). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
+Xe đã chạy `src/competition/Robot_Competition` ở chung kết (bản phát hành v1.0.0, firmware C3.33); sau đó sketch được chia thành nhiều tab mà không đổi hành vi (bản phát hành v1.0.1, xem CHANGELOG). Các bản thi đấu cũ nằm trong `src/archive/`; xem chi tiết ở [CHANGELOG.md](CHANGELOG.md).
 
 | Phiên bản | Thư mục | Tóm tắt |
 |---|---|---|
-| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Bản firmware chạy tốt nhất (hạng 1, 56 s): bám cung trong cụm vòng tròn, sửa lỗi khoá góc bị kẹt, thông số cho motor 500 rpm |
+| v1.0.1 (C3.33) | `src/competition/Robot_Competition` | Cùng firmware với v1.0.0, chia thành 13 tab; thêm bộ mô phỏng |
+| v1.0.0 (C3.33) | tag `v1.0.0` | Bản firmware chạy tốt nhất (hạng 1, 56 s): bám cung trong cụm vòng tròn, sửa lỗi khoá góc bị kẹt, thông số cho motor 500 rpm |
 | C3.34 | `src/archive/Robot_Competition_C334` | Bản thử xử lý giao cắt chữ X viết sau chung kết, không dùng thi đấu |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Bản tốt nhất cho motor 500 rpm: khoá hướng trong cụm lục giác, xuất phát đi thẳng ra khỏi ô đen |
 | C3.9 | `src/archive/Robot_Competition_C39` | Thoát cụm vòng tròn, né về phía cua, chống kẹt khi xoay |

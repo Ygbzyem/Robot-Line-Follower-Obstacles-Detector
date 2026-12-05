@@ -6,7 +6,7 @@
 ![MCU](https://img.shields.io/badge/MCU-ESP32--S3-blue)
 ![Framework](https://img.shields.io/badge/Arduino--ESP32-3.0.7-teal)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+![Release](https://img.shields.io/badge/release-v1.0.1-blue)
 ![F-Maze-Solving](https://img.shields.io/badge/F--Maze--Solving-1st%20place-gold)
 
 High-speed line-following robot with obstacle avoidance on ESP32-S3, built for the F-Chip line-maze contest. **Achievement: 1st place in the F-Maze-Solving contest, December 2026.**
@@ -68,7 +68,7 @@ Robot-Line-Follower-Obstacles-Detector/
 ├── src/
 │   ├── README.md                          # what each folder contains
 │   ├── competition/                       # RUNNING on the robot
-│   │   └── Robot_Competition/             # contest firmware C3.33 (v1.0.0), 13 tabs
+│   │   └── Robot_Competition/             # contest firmware C3.33 (v1.0.1), 13 tabs
 │   │
 │   ├── archive/                           # earlier contest versions, not flashed any more
 │   │   ├── Robot_Competition_C334/        # C3.34  X-crossing experiment after the final
@@ -162,7 +162,7 @@ The battery pack is two 18650 cells in series (2S: 7.4 V nominal, 8.4 V full) wi
 **Limitations**
 
 - Cells cannot be swapped between runs; the pack is charged as a whole with a 2S (8.4 V) charger.
-- Most simple protection boards do not balance the cells. Check each cell voltage from time to time and charge them separately if they drift apart.
+- The balance board evens out the two cells only while the pack is charged through it. Check each cell voltage from time to time and charge the cells separately if they drift apart; with a protection-only board, always do this.
 - The protection board has a current limit. A stalled motor or a hard reversal can trip it and cut the power during a run, so pick a board rated well above the stall current of both motors together.
 - There is no fuse: the protection board is the only short-circuit protection, so keep the power wiring short, insulated and tidy.
 - Heat from soldering can damage an 18650 cell. Spot-welded nickel strips or cells with solder tabs are safer.
@@ -247,11 +247,12 @@ Every command, its current value and when to change it: [docs/tuning/README.md](
 
 ## Version History
 
-The robot ran `src/competition/Robot_Competition` in the final (release v1.0.0, firmware C3.33); the sketch has since been split into tabs without changing its behavior (CHANGELOG, Unreleased). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
+The robot ran `src/competition/Robot_Competition` in the final (release v1.0.0, firmware C3.33); the sketch was then split into tabs without changing its behavior (release v1.0.1, see CHANGELOG). Earlier contest versions are kept in `src/archive/`; see [CHANGELOG.md](CHANGELOG.md).
 
 | Version | Folder | Summary |
 |---|---|---|
-| v1.0.0 (C3.33) | `src/competition/Robot_Competition` | Best-performing firmware (1st place, 56 s): circle-cluster arc following, stale corner-lock fix, 500 rpm parameters |
+| v1.0.1 (C3.33) | `src/competition/Robot_Competition` | Same firmware as v1.0.0, split into 13 tabs; simulator added |
+| v1.0.0 (C3.33) | tag `v1.0.0` | Best-performing firmware (1st place, 56 s): circle-cluster arc following, stale corner-lock fix, 500 rpm parameters |
 | C3.34 | `src/archive/Robot_Competition_C334` | X-crossing experiment written after the final, not used in a race |
 | C3.11b | `src/archive/Robot_Competition_C311b` | Best version for 500 rpm motors: hexagon-cluster heading lock, straight start out of the black box |
 | C3.9 | `src/archive/Robot_Competition_C39` | Circle-cluster exit, avoidance toward the bend, anti-stall pivot |
