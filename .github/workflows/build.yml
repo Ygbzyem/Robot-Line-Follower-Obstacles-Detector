@@ -39,3 +39,20 @@ jobs:
             echo "::endgroup::"
           done
           exit $fail
+
+  simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the simulator from the contest sketch
+        run: |
+          D=src/competition/Robot_Competition
+          cat $D/Robot_Competition.ino $D/[a-z]_*.ino > test/sim/fw_all.ino
+          g++ -O2 -std=gnu++17 -w -Itest/sim/stubs -DFWFILE='"fw_all.ino"' test/sim/sim.cpp -o test/sim/robot_sim
+
+      - name: Run the line bench
+        run: |
+          out=$(sh test/sim/bench/run.sh line)
+          echo "$out"
+          echo "$out" | grep -q "line: 45/45 passed"
