@@ -1,5 +1,5 @@
 /*
-  LINE ROBOT - CONTEST FIRMWARE                                  release v1.0.0 (build C3.33)
+  LINE ROBOT - CONTEST FIRMWARE                                  release v1.0.1 (build C3.33)
   ------------------------------------------------------------------------------------------
   Best-performing contest firmware. Achievement: 1st place in the F-Chip F-Maze-Solving final (December 2026, 56 s).
   ESP32-S3 (Arduino-ESP32 3.0.7), 8-channel photoresistor line sensor, 2 x N20 500 rpm encoder motors on a TB6612FNG,

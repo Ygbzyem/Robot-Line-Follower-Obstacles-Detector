@@ -4,6 +4,13 @@ All notable changes to the contest firmware. Format based on [Keep a Changelog](
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-05
+
+Same firmware behavior as 1.0.0 (checked in the simulator: `line` bench 45/45). Not re-tested on the track: the robot's ESP32 has been reused for another project.
+
+### Fixed
+- README: the battery note now matches the balance board in the parts list.
+
 ### Removed
 - Migration code for the NVS parameter layouts of firmware older than 7 November 2026 (14 old structs and their load branches, about 460 lines). A robot that still holds such data loads the defaults and `USER_CFG` instead.
 
@@ -11,7 +18,8 @@ All notable changes to the contest firmware. Format based on [Keep a Changelog](
 - `.gitattributes`: LF line endings for every text file.
 - `CITATION.cff` with the four team members.
 - `docs/testing/results.md`: values measured on the robot.
-- `test/sim/`: firmware-in-the-loop simulator and benchmark script (optional, not run by CI).
+- `test/sim/`: firmware-in-the-loop simulator and benchmark script. CI builds it and runs the `line` bench.
+- `test/sim/vn.md`: Vietnamese table of the simulator variables.
 - Photos of the final round and the certificates (`media/photos/final_team.jpg`, `final_certificates.jpg`), shown in the README Results section.
 
 ### Changed
@@ -140,5 +148,6 @@ Branch `version-b`.
 #### Added
 - Run modes NORMAL, DEMO (records the track map) and FAST (replays the map).
 
-[Unreleased]: https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector/releases/tag/v1.0.0

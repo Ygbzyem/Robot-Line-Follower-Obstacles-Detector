@@ -15,8 +15,8 @@ authors:
   - family-names: "Trần"
     given-names: "Tuấn Lâm"
     affiliation: "FPT University"
-version: "1.0.0"
-date-released: "2026-12-02"
+version: "1.0.1"
+date-released: "2026-12-05"
 license: MIT
 repository-code: "https://github.com/Ygbzyem/Robot-Line-Follower-Obstacles-Detector"
 abstract: >-
